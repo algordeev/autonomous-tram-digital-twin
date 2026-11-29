@@ -1,6 +1,6 @@
 # Autonomous Tram Digital Twin
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Launch_Simulator-00a86b?style=for-the-badge&logo=githubpages&logoColor=white)](https://algordeev.github.io/autonomous-tram-digital-twin/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Launch_Simulator-00a86b?style=for-the-badge&logo=githubpages&logoColor=white)](https://twin.algordeev.com/)
 [![README на русском](https://img.shields.io/badge/README-Русский-2563eb?style=for-the-badge)](README_RU.md)
 
 An open research prototype for autonomous tram operations, passenger service,
