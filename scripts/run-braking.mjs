@@ -1,5 +1,6 @@
 // Stopping distance of the vehicle model: service and emergency braking from
-// 20, 40, 50 and 70 km/h, empty and full (110 passengers), on level track.
+// 20, 40, 50 and 70 km/h, empty and full, on level track, for the reference
+// tram (110 passengers full) and the calibrated İzmir vehicle (285 full).
 // Runs the C++ vehicle authority step (tram_core_authority_step) directly at
 // the 50 ms control step, from steady cruise (acceleration 0) to standstill.
 //
@@ -15,14 +16,21 @@
 // Writes outputs/automation/braking.csv; exits 1 if a check fails.
 import { fileURLToPath } from "node:url";
 import {
+  REFERENCE_VEHICLE_PROFILE,
   configureCppAuthority,
   cppStepVehicleAuthority,
+  resolveVehicleProfile,
 } from "../src/simulation-core/index.ts";
+import { networkConfigById } from "../src/simulation-core/network-config.ts";
 import { FIXED_STEP_SECONDS, gitCommit, initializeCore, writeCsv } from "./lib/automation.mjs";
 
 const OUTPUT = fileURLToPath(new URL("../outputs/automation/braking.csv", import.meta.url));
 const SPEEDS_KMH = [20, 40, 50, 70];
-const LOADS = [{ name: "empty", passengers: 0 }, { name: "full", passengers: 110 }];
+const VEHICLES = [
+  { name: "reference", profile: REFERENCE_VEHICLE_PROFILE },
+  { name: "izmir", profile: resolveVehicleProfile(networkConfigById("izmir-konak").vehicle) },
+];
+const loadsFor = (profile) => [{ name: "empty", passengers: 0 }, { name: "full", passengers: profile.passengerCapacity }];
 const MODES = [
   { name: "service", emergency: false, decelerationLimit: 1.25, jerkLimit: 0.9 },
   { name: "emergency", emergency: true, decelerationLimit: 2.4, jerkLimit: 5 },
@@ -51,10 +59,11 @@ function analyticDistance(speed, deceleration, jerk) {
 
 const rows = [];
 const failures = [];
+for (const vehicle of VEHICLES) {
 for (const mode of MODES) {
-  for (const load of LOADS) {
+  for (const load of loadsFor(vehicle.profile)) {
     for (const speedKmh of SPEEDS_KMH) {
-      configureCppAuthority(1);
+      configureCppAuthority(1, vehicle.profile);
       let state = zeroState(speedKmh / 3.6);
       let distance = 0;
       let time = 0;
@@ -83,13 +92,14 @@ for (const mode of MODES) {
       const speed = speedKmh / 3.6;
       const decelerationOk = maxDeceleration <= mode.decelerationLimit + 1e-9;
       const jerkOk = maxBuildUpJerk <= mode.jerkLimit + 1e-9;
-      if (!decelerationOk) failures.push(`${mode.name} ${load.name} ${speedKmh} km/h: deceleration ${maxDeceleration.toFixed(3)} m/s²`);
-      if (!jerkOk) failures.push(`${mode.name} ${load.name} ${speedKmh} km/h: jerk ${maxBuildUpJerk.toFixed(3)} m/s³`);
+      if (!decelerationOk) failures.push(`${vehicle.name} ${mode.name} ${load.name} ${speedKmh} km/h: deceleration ${maxDeceleration.toFixed(3)} m/s²`);
+      if (!jerkOk) failures.push(`${vehicle.name} ${mode.name} ${load.name} ${speedKmh} km/h: jerk ${maxBuildUpJerk.toFixed(3)} m/s³`);
       rows.push({
+        vehicle: vehicle.name,
         mode: mode.name,
         load: load.name,
         passengers: load.passengers,
-        mass_kg: 27500 + load.passengers * 75,
+        mass_kg: vehicle.profile.emptyMassKg + load.passengers * vehicle.profile.passengerMassKg,
         initial_speed_kmh: speedKmh,
         within_line_speed_limit: speedKmh <= LINE_SPEED_LIMIT_KMH,
         stopping_distance_m: distance.toFixed(2),
@@ -108,11 +118,12 @@ for (const mode of MODES) {
     }
   }
 }
+}
 await writeCsv(OUTPUT, Object.keys(rows[0]), rows);
-console.log("| Braking | Load | Speed | Distance (m) | Analytic (m) | Time (s) | Max decel. (m/s²) | Max build-up jerk (m/s³) | Checks |");
-console.log("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |");
+console.log("| Vehicle | Braking | Load | Speed | Distance (m) | Analytic (m) | Time (s) | Max decel. (m/s²) | Max build-up jerk (m/s³) | Checks |");
+console.log("| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |");
 for (const row of rows) {
-  console.log(`| ${row.mode} | ${row.load} | ${row.initial_speed_kmh} km/h | ${row.stopping_distance_m} | ${row.analytic_distance_m} | ${row.stopping_time_s} | ${row.max_deceleration_mps2} | ${row.max_build_up_jerk_mps3} | ${row.checks_pass ? "pass" : "**fail**"} |`);
+  console.log(`| ${row.vehicle} | ${row.mode} | ${row.load} | ${row.initial_speed_kmh} km/h | ${row.stopping_distance_m} | ${row.analytic_distance_m} | ${row.stopping_time_s} | ${row.max_deceleration_mps2} | ${row.max_build_up_jerk_mps3} | ${row.checks_pass ? "pass" : "**fail**"} |`);
 }
 console.log(`\nWrote ${OUTPUT}`);
 if (failures.length > 0) {

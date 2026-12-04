@@ -290,6 +290,10 @@ def fig6_recovery_vs_size(csv_path: Path, out_dir: Path, horizon_minutes: float)
 
 def fig7_stopping_distance(csv_path: Path, out_dir: Path) -> None:
     df = pd.read_csv(csv_path)
+    if "vehicle" in df.columns:
+        # The brakes reach the commanded deceleration for both vehicles, so the
+        # reference tram stands for both; the table in RESULTS.md has both.
+        df = df[df["vehicle"] == "reference"]
     fig, ax = plt.subplots(figsize=(5.4, 3.3))
     for mode, style, label in (("service", ON_STYLE, "Service brake (1.25 m/s²)"), ("emergency", OFF_STYLE, "Emergency brake (2.4 m/s²)")):
         for load, fill in (("empty", True), ("full", False)):
