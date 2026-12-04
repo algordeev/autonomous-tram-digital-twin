@@ -40,7 +40,7 @@
           "y": 161.67106999118522
         }
       ],
-      "lengthMeters": 1033.5171599050134,
+      "lengthMeters": 1035.347,
       "label": "Halkapınar → Üniversite",
       "elevationChangeMeters": 0
     },
@@ -78,7 +78,7 @@
           "y": 140.25070528983252
         }
       ],
-      "lengthMeters": 359.8915920515674,
+      "lengthMeters": 358.15,
       "label": "Üniversite → Havagazı",
       "elevationChangeMeters": 0
     },
@@ -116,7 +116,7 @@
           "y": 153.33419377958126
         }
       ],
-      "lengthMeters": 570.2818814524942,
+      "lengthMeters": 539.882,
       "label": "Havagazı → Alsancak Stadyumu",
       "elevationChangeMeters": 0
     },
@@ -154,7 +154,7 @@
           "y": 141.4536563179173
         }
       ],
-      "lengthMeters": 373.58888058800744,
+      "lengthMeters": 357.942,
       "label": "Alsancak Stadyumu → Alsancak Gar",
       "elevationChangeMeters": 0
     },
@@ -192,7 +192,7 @@
           "y": 183.80850317104145
         }
       ],
-      "lengthMeters": 556.5553086600248,
+      "lengthMeters": 584.779,
       "label": "Alsancak Gar → Atatürk Kapalı Spor Salonu",
       "elevationChangeMeters": 0
     },
@@ -230,7 +230,7 @@
           "y": 197.59559029415163
         }
       ],
-      "lengthMeters": 326.5583022334197,
+      "lengthMeters": 361.338,
       "label": "Atatürk Kapalı Spor Salonu → Hocazade Camii",
       "elevationChangeMeters": 0
     },
@@ -268,7 +268,7 @@
           "y": 230.39322414663908
         }
       ],
-      "lengthMeters": 483.37891284851764,
+      "lengthMeters": 506.252,
       "label": "Hocazade Camii → Kültürpark",
       "elevationChangeMeters": 0
     },
@@ -306,7 +306,7 @@
           "y": 273.51775097497193
         }
       ],
-      "lengthMeters": 680.1945517919389,
+      "lengthMeters": 750.782,
       "label": "Kültürpark → Gazi Bulvarı",
       "elevationChangeMeters": 0
     },
@@ -344,7 +344,7 @@
           "y": 319.1954366429256
         }
       ],
-      "lengthMeters": 1038.5691041381453,
+      "lengthMeters": 1247.515,
       "label": "Gazi Bulvarı → Konak İskele",
       "elevationChangeMeters": 0
     },
@@ -382,7 +382,7 @@
           "y": 389.9783444964037
         }
       ],
-      "lengthMeters": 1180.7323628470745,
+      "lengthMeters": 1225.196,
       "label": "Konak İskele → Karataş",
       "elevationChangeMeters": 0
     },
@@ -420,7 +420,7 @@
           "y": 412.9462020952487
         }
       ],
-      "lengthMeters": 1180.2579696309451,
+      "lengthMeters": 1210.919,
       "label": "Karataş → Karantina",
       "elevationChangeMeters": 0
     },
@@ -458,7 +458,7 @@
           "y": 430.6412029207023
         }
       ],
-      "lengthMeters": 643.2427628778365,
+      "lengthMeters": 625.331,
       "label": "Karantina → Köprü",
       "elevationChangeMeters": 0
     },
@@ -496,7 +496,7 @@
           "y": 452.5380500138066
         }
       ],
-      "lengthMeters": 376.01699830257655,
+      "lengthMeters": 383.255,
       "label": "Köprü → Sadıkbey",
       "elevationChangeMeters": 0
     },
@@ -534,7 +534,7 @@
           "y": 478.36948681892164
         }
       ],
-      "lengthMeters": 499.2152854524116,
+      "lengthMeters": 482.405,
       "label": "Sadıkbey → Göztepe",
       "elevationChangeMeters": 0
     },
@@ -572,7 +572,7 @@
           "y": 493.93677654917826
         }
       ],
-      "lengthMeters": 626.0296766290463,
+      "lengthMeters": 809.331,
       "label": "Göztepe → Güzelyalı",
       "elevationChangeMeters": 0
     },
@@ -610,7 +610,7 @@
           "y": 476.4021919628858
         }
       ],
-      "lengthMeters": 710.9714303919338,
+      "lengthMeters": 512.952,
       "label": "Güzelyalı → Ahmet Adnan Saygun S.M.",
       "elevationChangeMeters": 0
     },
@@ -648,7 +648,7 @@
           "y": 453.50172210191556
         }
       ],
-      "lengthMeters": 573.7593222553947,
+      "lengthMeters": 610.691,
       "label": "Ahmet Adnan Saygun S.M. → Üçkuyular",
       "elevationChangeMeters": 0
     },
@@ -686,7 +686,7 @@
           "y": 497.85265225024864
         }
       ],
-      "lengthMeters": 605.1390302139832,
+      "lengthMeters": 699.756,
       "label": "Üçkuyular → Fahrettin Altay",
       "elevationChangeMeters": 0
     },
@@ -724,7 +724,7 @@
           "y": 454.1404146943818
         }
       ],
-      "lengthMeters": 598.2674037860658,
+      "lengthMeters": 682.629,
       "label": "Fahrettin Altay → Üçkuyular",
       "elevationChangeMeters": 0
     },
@@ -762,7 +762,7 @@
           "y": 474.77703534272723
         }
       ],
-      "lengthMeters": 617.9731905043618,
+      "lengthMeters": 600.584,
       "label": "Üçkuyular → Ahmet Adnan Saygun S.M.",
       "elevationChangeMeters": 0
     },
@@ -800,7 +800,7 @@
           "y": 485.81099344820313
         }
       ],
-      "lengthMeters": 470.2105223693895,
+      "lengthMeters": 662.451,
       "label": "Ahmet Adnan Saygun S.M. → Güzelyalı",
       "elevationChangeMeters": 0
     },
@@ -838,7 +838,7 @@
           "y": 475.03363901955925
         }
       ],
-      "lengthMeters": 755.3704080643602,
+      "lengthMeters": 710.369,
       "label": "Güzelyalı → Göztepe",
       "elevationChangeMeters": 0
     },
@@ -876,7 +876,7 @@
           "y": 453.3933956033477
         }
       ],
-      "lengthMeters": 430.4734600773039,
+      "lengthMeters": 460.799,
       "label": "Göztepe → Sadıkbey",
       "elevationChangeMeters": 0
     },
@@ -914,7 +914,7 @@
           "y": 429.1015808594675
         }
       ],
-      "lengthMeters": 420.6676995383216,
+      "lengthMeters": 382.639,
       "label": "Sadıkbey → Köprü",
       "elevationChangeMeters": 0
     },
@@ -952,7 +952,7 @@
           "y": 413.6091728095092
         }
       ],
-      "lengthMeters": 652.576356591848,
+      "lengthMeters": 684.755,
       "label": "Köprü → Karantina",
       "elevationChangeMeters": 0
     },
@@ -990,7 +990,7 @@
           "y": 390.55943768927796
         }
       ],
-      "lengthMeters": 1182.7525579691144,
+      "lengthMeters": 1280.565,
       "label": "Karantina → Karataş",
       "elevationChangeMeters": 0
     },
@@ -1028,7 +1028,7 @@
           "y": 319.6971159093937
         }
       ],
-      "lengthMeters": 1182.3577568237786,
+      "lengthMeters": 1226.685,
       "label": "Karataş → Konak İskele",
       "elevationChangeMeters": 0
     },
@@ -1066,7 +1066,7 @@
           "y": 274.02389261094936
         }
       ],
-      "lengthMeters": 1038.485415596376,
+      "lengthMeters": 1176.994,
       "label": "Konak İskele → Gazi Bulvarı",
       "elevationChangeMeters": 0
     },
@@ -1104,7 +1104,7 @@
           "y": 230.75851489228367
         }
       ],
-      "lengthMeters": 682.555854210623,
+      "lengthMeters": 669.629,
       "label": "Gazi Bulvarı → Kültürpark",
       "elevationChangeMeters": 0
     },
@@ -1142,7 +1142,7 @@
           "y": 198.0366765834274
         }
       ],
-      "lengthMeters": 482.17607720585676,
+      "lengthMeters": 476.564,
       "label": "Kültürpark → Hocazade Camii",
       "elevationChangeMeters": 0
     },
@@ -1180,7 +1180,7 @@
           "y": 184.11056660443202
         }
       ],
-      "lengthMeters": 328.5221582175282,
+      "lengthMeters": 382.12,
       "label": "Hocazade Camii → Atatürk Kapalı Spor Salonu",
       "elevationChangeMeters": 0
     },
@@ -1218,7 +1218,7 @@
           "y": 141.95726920760887
         }
       ],
-      "lengthMeters": 553.6850275185462,
+      "lengthMeters": 427.001,
       "label": "Atatürk Kapalı Spor Salonu → Alsancak Gar",
       "elevationChangeMeters": 0
     },
@@ -1256,7 +1256,7 @@
           "y": 154.0264082540695
         }
       ],
-      "lengthMeters": 369.14411907494923,
+      "lengthMeters": 434.109,
       "label": "Alsancak Gar → Alsancak Stadyumu",
       "elevationChangeMeters": 0
     },
@@ -1294,7 +1294,7 @@
           "y": 140.93632170282592
         }
       ],
-      "lengthMeters": 568.9752511036164,
+      "lengthMeters": 489.437,
       "label": "Alsancak Stadyumu → Havagazı",
       "elevationChangeMeters": 0
     },
@@ -1332,7 +1332,7 @@
           "y": 162.2832364801108
         }
       ],
-      "lengthMeters": 357.2847514568608,
+      "lengthMeters": 319.608,
       "label": "Havagazı → Üniversite",
       "elevationChangeMeters": 0
     },
@@ -1370,7 +1370,7 @@
           "y": 189.58783131827533
         }
       ],
-      "lengthMeters": 1034.7357465058637,
+      "lengthMeters": 1168.238,
       "label": "Üniversite → Halkapınar",
       "elevationChangeMeters": 0
     }
@@ -1379,7 +1379,7 @@
     {
       "id": "IZK-RO01",
       "segmentId": "IZK-O01",
-      "at": 0.7251888307159748,
+      "at": 0.725462,
       "kind": "telemetry",
       "label": "Üniversite",
       "directionLabel": "→ Fahrettin Altay",
@@ -1391,20 +1391,20 @@
     {
       "id": "IZK-RO02",
       "segmentId": "IZK-O02",
-      "at": 0.43542167826728706,
+      "at": 0.439104,
       "kind": "station",
       "label": "Havagazı",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88,
+      "displayAt": 0.885844,
       "stopBoardId": "havagazi-universite",
       "stopBoardLabel": "Havagazı / Üniversite"
     },
     {
       "id": "IZK-RO03",
       "segmentId": "IZK-O03",
-      "at": 0.5994369921196097,
+      "at": 0.583639,
       "kind": "telemetry",
       "label": "Alsancak Stadyumu",
       "directionLabel": "→ Fahrettin Altay",
@@ -1416,338 +1416,338 @@
     {
       "id": "IZK-RO04",
       "segmentId": "IZK-O04",
-      "at": 0.4517217285799053,
+      "at": 0.422507,
       "kind": "station",
       "label": "Alsancak Gar",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.869506
     },
     {
       "id": "IZK-RO05",
       "segmentId": "IZK-O05",
-      "at": 0.5925173410254236,
+      "at": 0.599014,
       "kind": "station",
       "label": "Atatürk Kapalı Spor Salonu",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.872621
     },
     {
       "id": "IZK-RO06",
       "segmentId": "IZK-O06",
-      "at": 0.3900415487656656,
+      "at": 0.444214,
       "kind": "station",
       "label": "Hocazade Camii",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.887012
     },
     {
       "id": "IZK-RO07",
       "segmentId": "IZK-O07",
-      "at": 0.548996731658956,
+      "at": 0.559353,
       "kind": "station",
       "label": "Kültürpark",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.875401
     },
     {
       "id": "IZK-RO08",
       "segmentId": "IZK-O08",
-      "at": 0.6447731820572689,
+      "at": 0.653881,
       "kind": "station",
       "label": "Gazi Bulvarı",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.866992
     },
     {
       "id": "IZK-RO09",
       "segmentId": "IZK-O09",
-      "at": 0.725941883537181,
+      "at": 0.768038,
       "kind": "station",
       "label": "Konak İskele",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.896293
     },
     {
       "id": "IZK-RO10",
       "segmentId": "IZK-O10",
-      "at": 0.7444908829176196,
+      "at": 0.749778,
       "kind": "station",
       "label": "Karataş",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.880369
     },
     {
       "id": "IZK-RO11",
       "segmentId": "IZK-O11",
-      "at": 0.7444364163454619,
+      "at": 0.755152,
       "kind": "station",
       "label": "Karantina",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.887283
     },
     {
       "id": "IZK-RO12",
       "segmentId": "IZK-O12",
-      "at": 0.6312603184462304,
+      "at": 0.616488,
       "kind": "station",
       "label": "Köprü",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.872353
     },
     {
       "id": "IZK-RO13",
       "segmentId": "IZK-O13",
-      "at": 0.4544873217905701,
+      "at": 0.475346,
       "kind": "station",
       "label": "Sadıkbey",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.892822
     },
     {
       "id": "IZK-RO14",
       "segmentId": "IZK-O14",
-      "at": 0.5594969932561245,
+      "at": 0.497349,
       "kind": "station",
       "label": "Göztepe",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.82902
     },
     {
       "id": "IZK-RO15",
       "segmentId": "IZK-O15",
-      "at": 0.6244210618551747,
+      "at": 0.739522,
       "kind": "station",
       "label": "Güzelyalı",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.937216
     },
     {
       "id": "IZK-RO16",
       "segmentId": "IZK-O16",
-      "at": 0.6549557954645272,
+      "at": 0.513083,
       "kind": "station",
       "label": "Ahmet Adnan Saygun S.M.",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.825003
     },
     {
       "id": "IZK-RO17",
       "segmentId": "IZK-O17",
-      "at": 0.6011374285457275,
+      "at": 0.607894,
       "kind": "station",
       "label": "Üçkuyular",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.869892
     },
     {
       "id": "IZK-RO18",
       "segmentId": "IZK-O18",
-      "at": 0.6155979502042326,
+      "at": 0.649576,
       "kind": "station",
       "label": "Fahrettin Altay",
       "directionLabel": "→ Fahrettin Altay",
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
-      "displayAt": 0.88,
+      "displayAt": 0.878227,
       "terminal": true
     },
     {
       "id": "IZK-RI01",
       "segmentId": "IZK-I01",
-      "at": 0.6125610605099683,
+      "at": 0.670625,
       "kind": "station",
       "label": "Üçkuyular",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.905013
     },
     {
       "id": "IZK-RI02",
       "segmentId": "IZK-I02",
-      "at": 0.621089091794718,
+      "at": 0.551396,
       "kind": "station",
       "label": "Ahmet Adnan Saygun S.M.",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.817803
     },
     {
       "id": "IZK-RI03",
       "segmentId": "IZK-I03",
-      "at": 0.539726883197423,
+      "at": 0.680165,
       "kind": "station",
       "label": "Güzelyalı",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.921692
     },
     {
       "id": "IZK-RI04",
       "segmentId": "IZK-I04",
-      "at": 0.6681833888489216,
+      "at": 0.635057,
       "kind": "station",
       "label": "Göztepe",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.860292
     },
     {
       "id": "IZK-RI05",
       "segmentId": "IZK-I05",
-      "at": 0.508316226576971,
+      "at": 0.552857,
       "kind": "station",
       "label": "Sadıkbey",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.90008
     },
     {
       "id": "IZK-RI06",
       "segmentId": "IZK-I06",
-      "at": 0.49965228094384634,
+      "at": 0.444171,
       "kind": "station",
       "label": "Köprü",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.862319
     },
     {
       "id": "IZK-RI07",
       "segmentId": "IZK-I07",
-      "at": 0.6348179636240308,
+      "at": 0.64157,
       "kind": "station",
       "label": "Karantina",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.87523
     },
     {
       "id": "IZK-RI08",
       "segmentId": "IZK-I08",
-      "at": 0.7447223386481332,
+      "at": 0.761822,
       "kind": "station",
       "label": "Karataş",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.886767
     },
     {
       "id": "IZK-RI09",
       "segmentId": "IZK-I09",
-      "at": 0.7446771680765936,
+      "at": 0.736128,
       "kind": "station",
       "label": "Konak İskele",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.866561
     },
     {
       "id": "IZK-RI10",
       "segmentId": "IZK-I10",
-      "at": 0.7259294684383064,
+      "at": 0.759828,
       "kind": "station",
       "label": "Gazi Bulvarı",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.895767
     },
     {
       "id": "IZK-RI11",
       "segmentId": "IZK-I11",
-      "at": 0.6455869493859367,
+      "at": 0.644115,
       "kind": "station",
       "label": "Kültürpark",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.883053
     },
     {
       "id": "IZK-RI12",
       "segmentId": "IZK-I12",
-      "at": 0.5481710114546169,
+      "at": 0.515541,
       "kind": "station",
       "label": "Hocazade Camii",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.851278
     },
     {
       "id": "IZK-RI13",
       "segmentId": "IZK-I13",
-      "at": 0.39297044659600305,
+      "at": 0.50802,
       "kind": "station",
       "label": "Atatürk Kapalı Spor Salonu",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.926737
     },
     {
       "id": "IZK-RI14",
       "segmentId": "IZK-I14",
-      "at": 0.5910270423654527,
+      "at": 0.435608,
       "kind": "station",
       "label": "Alsancak Gar",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.810314
     },
     {
       "id": "IZK-RI15",
       "segmentId": "IZK-I15",
-      "at": 0.4465649492102179,
+      "at": 0.543652,
       "kind": "station",
       "label": "Alsancak Stadyumu",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88
+      "displayAt": 0.912223
     },
     {
       "id": "IZK-RI16",
       "segmentId": "IZK-I16",
-      "at": 0.5987926896826268,
+      "at": 0.553094,
       "kind": "telemetry",
       "label": "Havagazı",
       "directionLabel": "→ Halkapınar",
@@ -1759,32 +1759,32 @@
     {
       "id": "IZK-RI17",
       "segmentId": "IZK-I17",
-      "at": 0.4321779215385332,
+      "at": 0.345606,
       "kind": "station",
       "label": "Üniversite",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88,
+      "displayAt": 0.846219,
       "stopBoardId": "havagazi-universite",
       "stopBoardLabel": "Havagazı / Üniversite"
     },
     {
       "id": "IZK-RI18",
       "segmentId": "IZK-I18",
-      "at": 0.7253711485852361,
+      "at": 0.756567,
       "kind": "station",
       "label": "Halkapınar",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.88,
+      "displayAt": 0.893525,
       "terminal": true
     },
     {
       "id": "DET-GAZI-O",
       "segmentId": "IZK-O09",
-      "at": 0.2,
+      "at": 0.203703,
       "kind": "traffic",
       "label": "Gazi Bulvarı ⨯ Cumhuriyet Bulvarı approach detector",
       "signalId": "SIG-GAZI-O",
@@ -1793,7 +1793,7 @@
     {
       "id": "DET-GAZI-I",
       "segmentId": "IZK-I10",
-      "at": 0.2,
+      "at": 0.203583,
       "kind": "traffic",
       "label": "Gazi Bulvarı ⨯ Cumhuriyet Bulvarı approach detector",
       "signalId": "SIG-GAZI-I",
@@ -1802,7 +1802,7 @@
     {
       "id": "DET-KONAK-O",
       "segmentId": "IZK-O10",
-      "at": 0.2,
+      "at": 0.200084,
       "kind": "traffic",
       "label": "Konak Meydanı ⨯ Şair Eşref Bulvarı approach detector",
       "signalId": "SIG-KONAK-O",
@@ -1811,7 +1811,7 @@
     {
       "id": "DET-KONAK-I",
       "segmentId": "IZK-I09",
-      "at": 0.2,
+      "at": 0.196946,
       "kind": "traffic",
       "label": "Konak Meydanı ⨯ Şair Eşref Bulvarı approach detector",
       "signalId": "SIG-KONAK-I",
@@ -1820,7 +1820,7 @@
     {
       "id": "DET-UCKUYULAR-O",
       "segmentId": "IZK-O18",
-      "at": 0.2,
+      "at": 0.199597,
       "kind": "traffic",
       "label": "Üçkuyular ⨯ Mithatpaşa Cd. approach detector",
       "signalId": "SIG-UCKUYULAR-O",
@@ -1829,7 +1829,7 @@
     {
       "id": "DET-UCKUYULAR-I",
       "segmentId": "IZK-I01",
-      "at": 0.2,
+      "at": 0.205685,
       "kind": "traffic",
       "label": "Üçkuyular ⨯ Mithatpaşa Cd. approach detector",
       "signalId": "SIG-UCKUYULAR-I",
@@ -1841,8 +1841,8 @@
       "id": "SIG-GAZI-O",
       "controllerId": "J-GAZI",
       "segmentId": "IZK-O09",
-      "at": 0.55,
-      "clearAt": 0.78,
+      "at": 0.560183,
+      "clearAt": 0.794442,
       "label": "Gazi Bulvarı ⨯ Cumhuriyet Bulvarı",
       "render": true,
       "amberSeconds": 3,
@@ -1853,8 +1853,8 @@
       "id": "SIG-GAZI-I",
       "controllerId": "J-GAZI",
       "segmentId": "IZK-I10",
-      "at": 0.55,
-      "clearAt": 0.78,
+      "at": 0.559854,
+      "clearAt": 0.793975,
       "label": "Gazi Bulvarı ⨯ Cumhuriyet Bulvarı",
       "render": true,
       "amberSeconds": 3,
@@ -1865,8 +1865,8 @@
       "id": "SIG-KONAK-O",
       "controllerId": "J-KONAK",
       "segmentId": "IZK-O10",
-      "at": 0.55,
-      "clearAt": 0.78,
+      "at": 0.55023,
+      "clearAt": 0.780327,
       "label": "Konak Meydanı ⨯ Şair Eşref Bulvarı",
       "render": true,
       "amberSeconds": 3,
@@ -1877,8 +1877,8 @@
       "id": "SIG-KONAK-I",
       "controllerId": "J-KONAK",
       "segmentId": "IZK-I09",
-      "at": 0.55,
-      "clearAt": 0.78,
+      "at": 0.541601,
+      "clearAt": 0.768088,
       "label": "Konak Meydanı ⨯ Şair Eşref Bulvarı",
       "render": true,
       "amberSeconds": 3,
@@ -1889,8 +1889,8 @@
       "id": "SIG-UCKUYULAR-O",
       "controllerId": "J-UCKUYULAR",
       "segmentId": "IZK-O18",
-      "at": 0.55,
-      "clearAt": 0.78,
+      "at": 0.548892,
+      "clearAt": 0.778428,
       "label": "Üçkuyular ⨯ Mithatpaşa Cd.",
       "render": true,
       "amberSeconds": 3,
@@ -1901,8 +1901,8 @@
       "id": "SIG-UCKUYULAR-I",
       "controllerId": "J-UCKUYULAR",
       "segmentId": "IZK-I01",
-      "at": 0.55,
-      "clearAt": 0.78,
+      "at": 0.565633,
+      "clearAt": 0.802171,
       "label": "Üçkuyular ⨯ Mithatpaşa Cd.",
       "render": true,
       "amberSeconds": 3,
@@ -1995,31 +1995,31 @@
         },
         {
           "segmentId": "IZK-O05",
-          "progress": 0.2
+          "progress": 0.198323
         },
         {
           "segmentId": "IZK-O07",
-          "progress": 0.2
+          "progress": 0.198955
         },
         {
           "segmentId": "IZK-O09",
-          "progress": 0.2
+          "progress": 0.203703
         },
         {
           "segmentId": "IZK-O11",
-          "progress": 0.2
+          "progress": 0.201655
         },
         {
           "segmentId": "IZK-O13",
-          "progress": 0.2
+          "progress": 0.202914
         },
         {
           "segmentId": "IZK-O15",
-          "progress": 0.2
+          "progress": 0.213004
         },
         {
           "segmentId": "IZK-O17",
-          "progress": 0.2
+          "progress": 0.197703
         }
       ]
     },
@@ -2034,39 +2034,39 @@
       "starts": [
         {
           "segmentId": "IZK-I01",
-          "progress": 0.2
+          "progress": 0.205685
         },
         {
           "segmentId": "IZK-I03",
-          "progress": 0.2
+          "progress": 0.209475
         },
         {
           "segmentId": "IZK-I05",
-          "progress": 0.2
+          "progress": 0.204564
         },
         {
           "segmentId": "IZK-I07",
-          "progress": 0.2
+          "progress": 0.198916
         },
         {
           "segmentId": "IZK-I09",
-          "progress": 0.2
+          "progress": 0.196946
         },
         {
           "segmentId": "IZK-I11",
-          "progress": 0.2
+          "progress": 0.200694
         },
         {
           "segmentId": "IZK-I13",
-          "progress": 0.2
+          "progress": 0.210622
         },
         {
           "segmentId": "IZK-I15",
-          "progress": 0.2
+          "progress": 0.207323
         },
         {
           "segmentId": "IZK-I17",
-          "progress": 0.2
+          "progress": 0.192322
         }
       ]
     }
@@ -2116,9 +2116,9 @@
             "konak-to-halkapinar"
           ],
           "portalSegmentId": "IZK-I18",
-          "portalAt": 0.9,
+          "portalAt": 0.911271,
           "exitSegmentId": "IZK-I18",
-          "exitProgress": 0.97,
+          "exitProgress": 0.973381,
           "lastPassengerStop": "Halkapınar",
           "trackPoints": [
             {
