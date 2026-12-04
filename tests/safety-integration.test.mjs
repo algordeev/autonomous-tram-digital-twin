@@ -378,9 +378,11 @@ test("a tram leaving the depot waits for a tram approaching the exit from the pr
   const exit = engine.segments.get(portal.exitSegmentId);
   const cycle = engine.scenario.routes[0].segmentIds;
   const previous = engine.segments.get(cycle[(cycle.indexOf(exit.id) - 1 + cycle.length) % cycle.length]);
-  // 30 m before the exit point, across the segment boundary, at line speed.
+  // One body plus 15 m before the exit point (30 m for a 15 m tram), across
+  // the segment boundary, at line speed.
+  const backMeters = engine.vehicleProfile.lengthMeters + 15;
   approaching.segmentId = previous.id;
-  approaching.progress = 1 - (30 - portal.exitProgress * exit.lengthMeters) / previous.lengthMeters;
+  approaching.progress = 1 - (backMeters - portal.exitProgress * exit.lengthMeters) / previous.lengthMeters;
   approaching.speedMps = 11;
   engine.resetSegmentTrail(approaching);
 
@@ -390,7 +392,7 @@ test("a tram leaving the depot waits for a tram approaching the exit from the pr
 
   approaching.speedMps = 0;
   for (let step = 0; step < 40; step += 1) engine.updateDepotTransition(tram, 0.05, tramIndex);
-  assert.equal(tram.serviceState, "in-service", "a stopped tram 30 m back leaves room to join");
+  assert.equal(tram.serviceState, "in-service", "a stopped tram one body plus 15 m back leaves room to join");
 });
 
 test("a turnout speed limit holds until the rear has left the turnout", () => {
@@ -522,13 +524,17 @@ test("a tram keeps the crossing clear while the terminal beyond it is full", () 
   const signal = engine.scenario.signals.find((item) => item.id === "SIG-UCKUYULAR-O");
   const controller = engine.trafficForSignal(signal.id);
   const [first, second, tram] = engine.trams;
+  // Positions from the network: berthed trams at the Fahrettin Altay platform,
+  // the third standing 30 m before the Üçkuyular stop line.
+  const platformAt = engine.scenario.readers.find((reader) => reader.id === "IZK-RO18").displayAt;
+  const segmentMeters = engine.segments.get("IZK-O18").lengthMeters;
   for (const [index, berthed] of [first, second].entries()) {
     Object.assign(berthed, {
-      segmentId: "IZK-O18", progress: .88, speedMps: 0, stationPhase: "dwell",
+      segmentId: "IZK-O18", progress: platformAt, speedMps: 0, stationPhase: "dwell",
       pendingStationReaderId: "IZK-RO18", terminalBerth: index + 1,
     });
   }
-  Object.assign(tram, { segmentId: "IZK-O18", progress: .5, speedMps: 0 });
+  Object.assign(tram, { segmentId: "IZK-O18", progress: signal.at - 30 / segmentMeters, speedMps: 0 });
   controller.queue.push({ tramId: tram.id, signalId: signal.id, requestedAt: 0 });
 
   let block = engine.findBlockingCondition(tram, engine.nearestTramAhead(tram));
@@ -548,7 +554,7 @@ test("a tram keeps the crossing clear while the terminal beyond it is full", () 
   engine.simulationTime = controller.phaseUntil;
   engine.updateTraffic();
   assert.equal(controller.phase, "tram-green");
-  Object.assign(second, { segmentId: "IZK-O18", progress: .88, stationPhase: "dwell", pendingStationReaderId: "IZK-RO18", terminalBerth: 2 });
+  Object.assign(second, { segmentId: "IZK-O18", progress: platformAt, stationPhase: "dwell", pendingStationReaderId: "IZK-RO18", terminalBerth: 2 });
   const grantedAt = controller.activeGrantedAt;
   let releasedAt = null;
   for (let step = 0; step < 40 && releasedAt === null; step += 1) {

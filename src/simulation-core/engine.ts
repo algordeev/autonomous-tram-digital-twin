@@ -6060,7 +6060,17 @@ export class SimulationEngine {
     const exitNeedMeters =
       signalDistance + (frontClearAt - signal.at) * segment.lengthMeters + this.tramLengthMeters + STOP_POINT_MARGIN_METERS;
 
-    if (leaderAhead) {
+    // A leader dwelling at a platform of a two-track terminal is the terminal
+    // check's business below: a tram heading for the other platform can pass
+    // it, and a full terminal holds it there. (With a long body the gap
+    // behind a berthed leader can be shorter than a tram, which would
+    // otherwise halve the terminal's capacity.)
+    const leaderBerthed = Boolean(
+      leaderAhead && leaderAhead.tram.stationPhase === "dwell" && leaderAhead.tram.terminalBerth !== 0 &&
+      leaderAhead.tram.pendingStationReaderId &&
+      this.isIzmirDualTrackTerminal(this.readerById(leaderAhead.tram.pendingStationReaderId) ?? undefined),
+    );
+    if (leaderAhead && !leaderBerthed) {
       const leader = leaderAhead.tram;
       const stopping = leader.stationPhase === "crawl" ? this.pendingStationPlatform(leader) : null;
       const holding = leader.speedMps < 1 || leader.stationPhase === "dwell" || leader.terminalEntryQueueReaderId !== null;
