@@ -22,7 +22,7 @@ const STRATEGY_NAMES = Object.fromEntries(Object.entries(STRATEGIES).map(([name,
 export const CSV_COLUMNS = [
   "scenario", "strategy", "tram_count", "tram_count_requested", "start_minute", "warmup_min",
   "window_min", "storage_scale", "eta_scale", "eta_effective", "timestep_ms", "core_runtime",
-  "vehicle_km", "grid_wh_metered", "grid_wh_corrected", "grid_wh_per_vkm", "energy_saving_pct",
+  "vehicle_mass_kg", "aux_kw", "vehicle_km", "grid_wh_metered", "grid_wh_corrected", "grid_wh_per_vkm", "energy_saving_pct",
   "peak_kw", "peak_reduction_pct", "peak_15min_kw", "peak_15min_reduction_pct", "regen_recovered_wh", "flywheel_start_kwh", "flywheel_end_kwh",
   "headway_cv", "mean_headway_s", "departure_adherence", "on_time_pct", "avg_wait_s",
   "left_behind", "interventions", "runtime_s", "git_commit",
@@ -96,11 +96,16 @@ export function normalizeCase(input) {
     storageScale: number(input.storageScale, "storage scale", BASELINE.storageScale),
     etaScale: number(input.etaScale, "eta scale", BASELINE.etaScale),
     timestepMs: number(input.timestepMs, "timestep ms", BASELINE.timestepMs),
+    // Calibration overrides of the network vehicle; the configured value when omitted.
+    emptyMassKg: input.emptyMassKg === undefined || input.emptyMassKg === "" ? null : number(input.emptyMassKg, "empty mass kg"),
+    auxPowerKw: input.auxPowerKw === undefined || input.auxPowerKw === "" ? null : number(input.auxPowerKw, "aux power kW"),
     strategies,
     gridPowerSampleSeconds: input.gridPowerSampleSeconds ? number(input.gridPowerSampleSeconds, "grid power sample seconds") : undefined,
   };
   if (!(normalized.windowMinutes > 0) || normalized.warmupMinutes < 0) throw new Error("window must be > 0 and warm-up ≥ 0");
   if (!(normalized.timestepMs > 0) || normalized.timestepMs > 1000) throw new Error("timestep must be in (0, 1000] ms");
+  if (normalized.emptyMassKg !== null && !(normalized.emptyMassKg > 0)) throw new Error("empty mass must be > 0 kg");
+  if (normalized.auxPowerKw !== null && !(normalized.auxPowerKw >= 0)) throw new Error("aux power must be ≥ 0 kW");
   return normalized;
 }
 
@@ -129,6 +134,10 @@ export function runCase(input) {
     fixedStepSeconds: params.timestepMs / 1000,
     storageScale: params.storageScale,
     etaScale: params.etaScale,
+    vehicle: {
+      ...(params.emptyMassKg !== null ? { emptyMassKg: params.emptyMassKg } : {}),
+      ...(params.auxPowerKw !== null ? { auxiliaryPowerW: params.auxPowerKw * 1000 } : {}),
+    },
     strategies: storageStrategies,
     gridPowerSampleSeconds: params.gridPowerSampleSeconds,
   });
@@ -156,6 +165,8 @@ export function runCase(input) {
       eta_effective: etaEffective,
       timestep_ms: params.timestepMs,
       core_runtime: report.coreRuntime,
+      vehicle_mass_kg: round(report.vehicle.emptyMassKg, 1),
+      aux_kw: round(report.vehicle.auxiliaryPowerW / 1000, 3),
       vehicle_km: round(row.distanceKm, 3),
       grid_wh_metered: round(row.gridSupplyKWh * 1000, 1),
       grid_wh_corrected: round(row.socCorrectedGridKWh * 1000, 1),

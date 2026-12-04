@@ -5,6 +5,7 @@ import {
   type DynamicsMode,
   type VehicleDynamicsResult,
 } from "./vehicle-dynamics.ts";
+import { REFERENCE_VEHICLE_PROFILE, type VehicleProfile } from "./vehicle-profile.ts";
 
 type CppHeadwayExports = {
   tram_core_abi_version: () => number;
@@ -51,6 +52,19 @@ type CppHeadwayExports = {
     rejected: number,
     downhill: number,
     climb: number,
+  ) => number;
+  tram_core_vehicle_configure: (
+    emptyMassKg: number,
+    passengerMassKg: number,
+    maxPassengers: number,
+    maxTractionForceN: number,
+    maxTractionPowerW: number,
+    maxBrakeForceN: number,
+    trackBrakeForceN: number,
+    drivetrainEfficiency: number,
+    regenerationEfficiency: number,
+    gridReceptivity: number,
+    auxiliaryPowerW: number,
   ) => number;
   tram_core_authority_step: (
     index: number,
@@ -253,9 +267,11 @@ function acceptCppRuntime(instance: WebAssembly.Instance) {
   if (
     candidate.tram_core_abi_version() !== TRAM_CORE_ABI_VERSION ||
     typeof candidate.tram_core_authority_step !== "function" ||
+    typeof candidate.tram_core_vehicle_configure !== "function" ||
     typeof candidate.tram_core_power_step !== "function"
   ) throw new Error("Unsupported C++ core ABI");
   cppExports = candidate;
+  applyCppVehicleProfile();
   candidate.tram_core_authority_begin(authorityCount);
   candidate.tram_core_signal_begin(trafficAuthorityCount);
   candidate.tram_core_switch_begin(switchAuthorityCount);
@@ -385,7 +401,35 @@ export function resetCppRuntimeForTests() {
   loading = null;
 }
 
-export function configureCppAuthority(count: number) {
+let vehicleProfile: VehicleProfile = { ...REFERENCE_VEHICLE_PROFILE };
+
+function applyCppVehicleProfile() {
+  if (!cppExports) return;
+  const v = vehicleProfile;
+  const accepted = cppExports.tram_core_vehicle_configure(
+    v.emptyMassKg,
+    v.passengerMassKg,
+    v.passengerCapacity,
+    v.maxTractionForceN,
+    v.maxTractionPowerW,
+    v.maxBrakeForceN,
+    v.trackBrakeForceN,
+    v.drivetrainEfficiency,
+    v.regenerationEfficiency,
+    v.gridReceptivity,
+    v.auxiliaryPowerW,
+  );
+  if (!accepted) throw new Error(`C++ core rejected vehicle profile ${v.id}`);
+}
+
+/** The vehicle the motion authority currently uses (C++ core and fallback alike). */
+export function currentVehicleProfile(): Readonly<VehicleProfile> {
+  return vehicleProfile;
+}
+
+export function configureCppAuthority(count: number, profile: VehicleProfile = REFERENCE_VEHICLE_PROFILE) {
+  vehicleProfile = { ...profile };
+  applyCppVehicleProfile();
   authorityCount = Math.max(1, Math.min(20, Math.round(count)));
   initializedVehicles.clear();
   initializedStations.clear();
@@ -746,18 +790,27 @@ export function cppStepVehicleAuthority(
   deltaSeconds: number,
 ): CppVehicleAuthorityResult {
   if (!cppExports || index < 0 || index >= authorityCount) {
-    const passengerCount = Math.max(0, Math.min(110, command.passengerCount ?? 0));
+    const v = vehicleProfile;
+    const passengerCount = Math.max(0, Math.min(v.passengerCapacity, command.passengerCount ?? 0));
+    const massKg = v.emptyMassKg + passengerCount * v.passengerMassKg;
     const result = integrateVehicleDynamics(
       { speedMps: state.speedMps, accelerationMps2: state.accelerationMps2 },
       command,
       deltaSeconds,
       {
         ...REFERENCE_TRAM_PARAMETERS,
-        massKg: REFERENCE_TRAM_PARAMETERS.massKg + passengerCount * 75,
+        massKg,
+        maxTractionForceN: v.maxTractionForceN,
+        maxTractionPowerW: v.maxTractionPowerW,
+        maxBrakeForceN: v.maxBrakeForceN,
+        trackBrakeForceN: v.trackBrakeForceN,
+        drivetrainEfficiency: v.drivetrainEfficiency,
+        regenerationEfficiency: v.regenerationEfficiency,
+        gridReceptivity: v.gridReceptivity,
+        auxiliaryPowerW: v.auxiliaryPowerW,
+        // Same form as the core: 1100 N per 27.5 t of total mass.
         resistanceA_N:
-          REFERENCE_TRAM_PARAMETERS.resistanceA_N *
-          ((REFERENCE_TRAM_PARAMETERS.massKg + passengerCount * 75) /
-            REFERENCE_TRAM_PARAMETERS.massKg),
+          REFERENCE_TRAM_PARAMETERS.resistanceA_N * (massKg / REFERENCE_TRAM_PARAMETERS.massKg),
       },
     );
     return {

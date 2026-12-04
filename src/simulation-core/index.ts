@@ -12,6 +12,7 @@ export type {
   VehicleDynamicsResult,
   VehicleDynamicsState,
 } from "./vehicle-dynamics.ts";
+export * from "./vehicle-profile.ts";
 export * from "./engine.ts";
 export * from "./cpp-runtime.ts";
 export * from "./headless.ts";

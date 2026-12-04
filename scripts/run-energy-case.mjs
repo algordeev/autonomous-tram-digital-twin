@@ -19,6 +19,8 @@ const { values } = parseArgs({
     "storage-scale": { type: "string" },
     "eta-scale": { type: "string" },
     "timestep-ms": { type: "string" },
+    "empty-mass-kg": { type: "string" },
+    "aux-power-kw": { type: "string" },
     strategy: { type: "string", multiple: true },
     "grid-power-sample-seconds": { type: "string" },
     csv: { type: "string" },
@@ -37,6 +39,8 @@ const { report, rows } = runCase({
   storageScale: values["storage-scale"],
   etaScale: values["eta-scale"],
   timestepMs: values["timestep-ms"],
+  emptyMassKg: values["empty-mass-kg"],
+  auxPowerKw: values["aux-power-kw"],
   strategies: values.strategy?.flatMap((item) => item.split(",")),
   gridPowerSampleSeconds: values["grid-power-sample-seconds"],
 });

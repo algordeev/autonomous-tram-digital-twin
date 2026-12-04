@@ -2,6 +2,13 @@ import { NETWORK_CONFIGS } from "./network-config.ts";
 import { FixedStepClock } from "./fixed-step-clock.ts";
 import { REFERENCE_TRAM_PARAMETERS, type DynamicsMode } from "./vehicle-dynamics.ts";
 import {
+  REFERENCE_VEHICLE_PROFILE,
+  resolveVehicleProfile,
+  type VehicleProfile,
+  type VehicleProfileOverrides,
+  type VehicleProfileSpec,
+} from "./vehicle-profile.ts";
+import {
   configureCppAuthority,
   configureCppPowerAuthority,
   configureCppTrafficAuthority,
@@ -313,6 +320,8 @@ export interface ScenarioDefinition {
   mapContext?: MapContext;
   studyBaseline?: StudyBaseline;
   tractionPowerSystem?: TractionPowerSystemDefinition;
+  /** Network vehicle; the reference vehicle when omitted. */
+  vehicle?: VehicleProfileSpec;
 }
 
 export interface SimulationOptions {
@@ -919,9 +928,6 @@ const MAX_TRAMS = 20;
 const MAX_SIMULATION_RATE = 30;
 /** Clear gap between the rear of a leader and the front of its follower. */
 const PHYSICAL_TRAM_GAP_METERS = 7;
-const TRAM_LENGTH_METERS = 15;
-/** Positions are vehicle fronts, so the body length is part of the minimum spacing. */
-const MIN_FRONT_SEPARATION_METERS = TRAM_LENGTH_METERS + PHYSICAL_TRAM_GAP_METERS;
 const SAFETY_HEADWAY_METERS = 30;
 /** Range of the original stop-line detectors; still used for fail-safe signal requests. */
 const NEAR_BLOCK_RANGE_METERS = 32;
@@ -952,10 +958,7 @@ const SWITCH_APPROACH_LOCK_TIMEOUT_SECONDS = 60;
 const ROAD_CAR_COLORS = ["#d7e4ea", "#f4a62a", "#62a8ff", "#ff7f8a"];
 
 // --- Passenger demand & boarding model -----------------------------------
-/** Single-car tram crush capacity (seated + standing), used for overcrowding checks. */
-const TRAM_CAPACITY = 110;
-const EMPTY_TRAM_MASS_KG = 27_500;
-const PASSENGER_MASS_KG = 75;
+const PASSENGER_MASS_KG = REFERENCE_VEHICLE_PROFILE.passengerMassKg;
 const COMFORT_LATERAL_ACCELERATION_MPS2 = 0.65;
 const PROFILE_APPROACH_DECELERATION_MPS2 = 0.72;
 const PROFILE_LOOKAHEAD_METERS = 1_000;
@@ -965,9 +968,6 @@ const BRANCH_TURNOUT_SPEED_MPS = 15 / 3.6;
 const CURVE_EXIT_METERS = 25;
 /** Length of a turnout from the start of its points, over which its speed limit applies. */
 const TURNOUT_LENGTH_METERS = 20;
-/** Furthest the front can be past a restriction point while it still applies. */
-const MAX_RESTRICTION_HOLD_METERS =
-  Math.max(CURVE_EXIT_METERS, TURNOUT_LENGTH_METERS) + TRAM_LENGTH_METERS;
 /** Baseline arrivals per minute at an "average" stop before time-of-day/stop weighting. */
 const PASSENGER_BASE_RATE_PER_MINUTE = 1.4;
 /** Fraction of onboard passengers that alight at an average stop. */
@@ -1539,6 +1539,8 @@ const circumradius = (a: Point, b: Point, c: Point) => {
 export interface EngineStudyOptions {
   /** Fixed simulation step in seconds; 0.05 s when omitted. */
   fixedStepSeconds?: number;
+  /** Calibration overrides of the network vehicle (empty mass, auxiliary power). */
+  vehicle?: VehicleProfileOverrides;
   /** Multiplies every flywheel bank's power and energy rating; 0 removes the banks. */
   storageScale?: number;
   /** Multiplies flywheel charge and discharge efficiency; the result must stay ≤ 1. */
@@ -1594,6 +1596,9 @@ export function scaleScenarioStorage(
 
 export class SimulationEngine {
   private fixedStepClock: FixedStepClock;
+  private vehicleOverrides: VehicleProfileOverrides = {};
+  /** Resolved on every reset from the scenario's vehicle and the study overrides. */
+  private vehicle: VehicleProfile = { ...REFERENCE_VEHICLE_PROFILE };
   private scenarioDefinition: ScenarioDefinition;
   private segments = new Map<string, SegmentRuntime>();
   // Lookup tables over `segments` and the scenario, rebuilt with them on reset.
@@ -1680,6 +1685,7 @@ export class SimulationEngine {
     study: EngineStudyOptions = {},
   ) {
     const stepSeconds = study.fixedStepSeconds ?? DEFAULT_FIXED_STEP_SECONDS;
+    this.vehicleOverrides = { ...study.vehicle };
     // Keep room for one 0.5 s headless batch (or a 0.1 s frame at 5×) per call.
     this.fixedStepClock = new FixedStepClock(
       stepSeconds,
@@ -2298,7 +2304,28 @@ export class SimulationEngine {
     return true;
   }
 
+  /** Body length of the network's trams. Positions are vehicle fronts. */
+  private get tramLengthMeters() {
+    return this.vehicle.lengthMeters;
+  }
+
+  /** Positions are vehicle fronts, so the body length is part of the minimum spacing. */
+  private get minFrontSeparationMeters() {
+    return this.vehicle.lengthMeters + PHYSICAL_TRAM_GAP_METERS;
+  }
+
+  /** Furthest the front can be past a restriction point while it still applies. */
+  private get maxRestrictionHoldMeters() {
+    return Math.max(CURVE_EXIT_METERS, TURNOUT_LENGTH_METERS) + this.vehicle.lengthMeters;
+  }
+
+  /** The vehicle currently simulated (network profile plus study overrides). */
+  get vehicleProfile(): Readonly<VehicleProfile> {
+    return this.vehicle;
+  }
+
   reset() {
+    this.vehicle = resolveVehicleProfile(this.scenarioDefinition.vehicle, this.vehicleOverrides);
     this.fixedStepClock.reset();
     this.simulationTime = 0;
     this.serviceClockOffsetSeconds =
@@ -2518,7 +2545,7 @@ export class SimulationEngine {
       };
     });
     this.applyInitialServicePlan();
-    configureCppAuthority(this.trams.length);
+    configureCppAuthority(this.trams.length, this.vehicle);
     this.configureTractionPowerAuthority();
     this.initializeHeadwayTargets();
     this.selectedTramId = this.trams[0]?.id ?? "";
@@ -2986,7 +3013,7 @@ export class SimulationEngine {
       reader.label === this.depotPortalById(tram.depotPortalId)?.portal.lastPassengerStop;
     const { boarding, alighting, overflow } = computeBoardingAlighting({
       onboard: tram.onboardPassengers,
-      capacity: TRAM_CAPACITY,
+      capacity: this.vehicle.passengerCapacity,
       waiting: leavingService ? 0 : tracker.boardable(),
       alightFraction: reader.terminal || leavingService ? 1 : PASSENGER_ALIGHT_FRACTION,
     });
@@ -3012,7 +3039,7 @@ export class SimulationEngine {
     if (overflow > 0) {
       this.addEvent(
         "warning",
-        `${reader.label}: ${overflow} passenger(s) left waiting · tram at capacity (${tram.onboardPassengers}/${TRAM_CAPACITY})`,
+        `${reader.label}: ${overflow} passenger(s) left waiting · tram at capacity (${tram.onboardPassengers}/${this.vehicle.passengerCapacity})`,
       );
     }
     tram.lastPassengerStop = reader.stationId ?? reader.id;
@@ -4581,7 +4608,7 @@ export class SimulationEngine {
         infrastructureSpeedMps: null,
         // The restriction sits at the apex; the curve continues beyond it and
         // the limit holds until the rear of the tram has left the curve too.
-        holdMeters: Math.min(CURVE_EXIT_METERS, Math.max(0, exitMeters)) + TRAM_LENGTH_METERS,
+        holdMeters: Math.min(CURVE_EXIT_METERS, Math.max(0, exitMeters)) + this.tramLengthMeters,
       });
     };
 
@@ -4647,7 +4674,7 @@ export class SimulationEngine {
           infrastructureSpeedMps: speedMps,
           // The points start at the node, before this restriction point.
           holdMeters:
-            Math.max(0, TURNOUT_LENGTH_METERS - at * segment.lengthMeters) + TRAM_LENGTH_METERS,
+            Math.max(0, TURNOUT_LENGTH_METERS - at * segment.lengthMeters) + this.tramLengthMeters,
         });
       };
       // An inline turnout's main leg is its own approach segment, so a limit
@@ -4665,7 +4692,7 @@ export class SimulationEngine {
           reason: "turnout",
           radiusMeters: null,
           infrastructureSpeedMps: BRANCH_TURNOUT_SPEED_MPS,
-          holdMeters: TURNOUT_LENGTH_METERS + TRAM_LENGTH_METERS,
+          holdMeters: TURNOUT_LENGTH_METERS + this.tramLengthMeters,
           inlineSwitchId: turnout.id,
         });
       }
@@ -4710,7 +4737,7 @@ export class SimulationEngine {
         const passed = this.segments.get(trail[index].segmentId);
         if (!passed || visited.has(passed.id)) break;
         const startMeters = trail[index].enteredAtMeters - tram.distanceMeters;
-        if (startMeters + passed.lengthMeters < -MAX_RESTRICTION_HOLD_METERS) break;
+        if (startMeters + passed.lengthMeters < -this.maxRestrictionHoldMeters) break;
         visited.add(passed.id);
         for (const restriction of this.speedRestrictionsBySegment.get(passed.id) ?? []) {
           consider(restriction, startMeters + restriction.at * passed.lengthMeters);
@@ -4908,7 +4935,7 @@ export class SimulationEngine {
           (sum, tram) => sum + tram.onboardPassengers,
           0,
         ),
-        onboardCapacity: passengerTrams.length * TRAM_CAPACITY,
+        onboardCapacity: passengerTrams.length * this.vehicle.passengerCapacity,
         scheduledDepartures: departureStats?.total ?? 0,
         departureAdherencePercent: departureStats?.total
           ? (departureStats.onTime / departureStats.total) * 100
@@ -5126,7 +5153,7 @@ export class SimulationEngine {
               berth: tram.terminalBerth,
               // Released once a tram standing at the other platform has the
               // full physical spacing behind this tram's rear.
-              clearAtMeters: tram.distanceMeters + MIN_FRONT_SEPARATION_METERS,
+              clearAtMeters: tram.distanceMeters + this.minFrontSeparationMeters,
             }
           : null;
       tram.terminalIntervalHold = false;
@@ -5320,7 +5347,7 @@ export class SimulationEngine {
       tram.targetSpeedMps = Math.min(
         tram.targetSpeedMps,
         this.stopEnvelopeMps(
-          physicalLeaderAhead.distanceMeters - MIN_FRONT_SEPARATION_METERS,
+          physicalLeaderAhead.distanceMeters - this.minFrontSeparationMeters,
           speedLimitMps,
         ),
       );
@@ -5364,7 +5391,7 @@ export class SimulationEngine {
       dynamics.distanceMeters,
       block?.distanceMeters ?? null,
       physicalLeaderAhead?.distanceMeters ?? null,
-      MIN_FRONT_SEPARATION_METERS,
+      this.minFrontSeparationMeters,
     );
     if (
       tram.stationPhase === "crawl" &&
@@ -5430,7 +5457,7 @@ export class SimulationEngine {
     const mergeClear = this.isBranchMergeClear(tram);
     const mergeGap = this.options.collisionAvoidance
       ? SAFETY_HEADWAY_METERS
-      : MIN_FRONT_SEPARATION_METERS;
+      : this.minFrontSeparationMeters;
 
     if (!mergeClear && distanceToRoute <= moveMeters + mergeGap) {
       moveMeters = Math.max(0, distanceToRoute - mergeGap);
@@ -5511,7 +5538,7 @@ export class SimulationEngine {
       this.scenarioDefinition.metersPerReferenceUnit ?? REFERENCE_TO_METERS;
     const clearanceMeters = this.options.collisionAvoidance
       ? SAFETY_HEADWAY_METERS
-      : MIN_FRONT_SEPARATION_METERS;
+      : this.minFrontSeparationMeters;
 
     return this.trams.every((other) => {
       if (other.id === tram.id || other.segmentId.startsWith("N2X-")) {
@@ -5941,7 +5968,7 @@ export class SimulationEngine {
 
     // The braking envelope halts a follower slightly before the physical
     // limit, so the hold must also cover that resting position.
-    const physicalHoldMeters = MIN_FRONT_SEPARATION_METERS + STOP_POINT_MARGIN_METERS + 1;
+    const physicalHoldMeters = this.minFrontSeparationMeters + STOP_POINT_MARGIN_METERS + 1;
     const protectedHeadway = tram.manualMode
       ? physicalHoldMeters
       : this.options.collisionAvoidance
@@ -5952,7 +5979,7 @@ export class SimulationEngine {
       candidates.push({
         key: `headway:${leaderAhead.tram.id}`,
         kind: "headway",
-        distanceMeters: Math.max(0, separation - MIN_FRONT_SEPARATION_METERS),
+        distanceMeters: Math.max(0, separation - this.minFrontSeparationMeters),
         status: !tram.manualMode && this.options.collisionAvoidance
           ? `Headway hold · ${separation.toFixed(0)}m`
           : `Rail order hold · ${separation.toFixed(0)}m`,
@@ -6031,7 +6058,7 @@ export class SimulationEngine {
     const frontClearAt = Math.max(signal.at, signal.clearAt ?? Math.min(0.98, signal.at + 0.18));
     // The front position at which the rear is clear of the zone.
     const exitNeedMeters =
-      signalDistance + (frontClearAt - signal.at) * segment.lengthMeters + TRAM_LENGTH_METERS + STOP_POINT_MARGIN_METERS;
+      signalDistance + (frontClearAt - signal.at) * segment.lengthMeters + this.tramLengthMeters + STOP_POINT_MARGIN_METERS;
 
     if (leaderAhead) {
       const leader = leaderAhead.tram;
@@ -6039,7 +6066,7 @@ export class SimulationEngine {
       const holding = leader.speedMps < 1 || leader.stationPhase === "dwell" || leader.terminalEntryQueueReaderId !== null;
       if (holding || stopping) {
         const leaderStopFront = leaderAhead.distanceMeters + (holding ? 0 : stopping!.distanceMeters);
-        if (leaderStopFront - MIN_FRONT_SEPARATION_METERS < exitNeedMeters) {
+        if (leaderStopFront - this.minFrontSeparationMeters < exitNeedMeters) {
           return `${leader.label} ahead`;
         }
       }
@@ -6165,7 +6192,7 @@ export class SimulationEngine {
   private bodySegmentIds(tram: TramState): string[] {
     const trail = tram.segmentTrail;
     if (trail.at(-1)?.segmentId !== tram.segmentId) return [tram.segmentId];
-    const rearOdometerMeters = tram.distanceMeters - TRAM_LENGTH_METERS;
+    const rearOdometerMeters = tram.distanceMeters - this.tramLengthMeters;
     const ids = [tram.segmentId];
     for (let index = trail.length - 2; index >= 0; index -= 1) {
       if (rearOdometerMeters >= trail[index + 1].enteredAtMeters) break;
@@ -6455,7 +6482,7 @@ export class SimulationEngine {
         tram.progress = 0;
         this.recordSegmentEntry(tram);
         tram.triggeredOnSegment.clear();
-        runtime.releaseAtDistance = tram.distanceMeters + TRAM_LENGTH_METERS;
+        runtime.releaseAtDistance = tram.distanceMeters + this.tramLengthMeters;
         this.addEvent(
           "warning",
           `${tram.label} diverted at ${inlineSwitch.definition.id} → ${inlineSwitch.definition.label}`,
@@ -6520,7 +6547,7 @@ export class SimulationEngine {
       const ahead = this.forwardDistanceToTram(joined, other);
       if (
         ahead !== null &&
-        ahead < MIN_FRONT_SEPARATION_METERS + this.stoppingDistanceMeters(tram.speedMps)
+        ahead < this.minFrontSeparationMeters + this.stoppingDistanceMeters(tram.speedMps)
       ) {
         return false;
       }
@@ -6529,7 +6556,7 @@ export class SimulationEngine {
       const behind = this.forwardDistanceToTram(other, joined);
       return (
         behind === null ||
-        behind >= MIN_FRONT_SEPARATION_METERS + this.stoppingDistanceMeters(other.speedMps)
+        behind >= this.minFrontSeparationMeters + this.stoppingDistanceMeters(other.speedMps)
       );
     });
   }
@@ -6603,7 +6630,7 @@ export class SimulationEngine {
         runtime.lockedBy = this.trams[reservation.lockedByIndex]?.id ?? null;
         if (runtime.lockedBy !== tram.id) return null;
         if (previousState !== runtime.state) runtime.resetAfterRelease = true;
-        runtime.releaseAtDistance = tram.distanceMeters + TRAM_LENGTH_METERS;
+        runtime.releaseAtDistance = tram.distanceMeters + this.tramLengthMeters;
         this.addEvent("info", `${tram.label} rejoined through ${switchDefinition.id} · locked BRANCH`);
       }
       return (
@@ -6646,7 +6673,7 @@ export class SimulationEngine {
       `${tram.label} passed ${switchDefinition.id} → ${runtime?.state.toUpperCase() ?? "MAIN"}`,
     );
     if (runtime?.lockedBy === tram.id)
-      runtime.releaseAtDistance = tram.distanceMeters + TRAM_LENGTH_METERS;
+      runtime.releaseAtDistance = tram.distanceMeters + this.tramLengthMeters;
     return selected;
   }
 
@@ -6682,7 +6709,7 @@ export class SimulationEngine {
       // the configured clearance point. If that lies past the segment end,
       // updateTraffic() completes clearance after the tram enters the next one.
       const clearAt = segment
-        ? frontClearAt + TRAM_LENGTH_METERS / segment.lengthMeters
+        ? frontClearAt + this.tramLengthMeters / segment.lengthMeters
         : frontClearAt;
       const entered = signal.at > from && signal.at <= to;
       const cleared = clearAt <= 1 && clearAt > from && clearAt <= to;
@@ -7266,7 +7293,7 @@ export class SimulationEngine {
       const passage = this.matchingOwnerPassage(controller);
       const frontClearAt = Math.max(signal.at, signal.clearAt ?? Math.min(.98, signal.at + .18));
       controller.rearClearDistance = passage?.rearClearDistance ??
-        tram.distanceMeters + (frontClearAt - detectedAt) * segment.lengthMeters + TRAM_LENGTH_METERS;
+        tram.distanceMeters + (frontClearAt - detectedAt) * segment.lengthMeters + this.tramLengthMeters;
     }
     const fault = cppObserveTrafficAuthority(
       this.trafficControllerIndex(controller),
@@ -7294,7 +7321,7 @@ export class SimulationEngine {
     if (!owner || this.isOffLine(owner)) return false;
     if (owner.branchOrigin?.switchId === definition.id) return true;
     const segment = this.segments.get(owner.segmentId);
-    if (segment?.from === definition.nodeId && owner.progress * segment.lengthMeters <= TRAM_LENGTH_METERS + 1) {
+    if (segment?.from === definition.nodeId && owner.progress * segment.lengthMeters <= this.tramLengthMeters + 1) {
       return true;
     }
     const lookaheadMeters = this.stopLookaheadMeters(owner);
@@ -7418,7 +7445,7 @@ export class SimulationEngine {
         const zoneMeters = segment ? (frontClearAt - signal.at) * segment.lengthMeters : 0;
         timeout = Math.max(
           TRAFFIC_GRANT_TIMEOUT_SECONDS,
-          (zoneMeters + TRAM_LENGTH_METERS) / CROSSING_MIN_TRAVERSE_SPEED_MPS,
+          (zoneMeters + this.tramLengthMeters) / CROSSING_MIN_TRAVERSE_SPEED_MPS,
         );
         this.clearanceTimeoutBySignal.set(signal.id, timeout);
       }
@@ -7444,7 +7471,7 @@ export class SimulationEngine {
     controller.ownerPassage = {
       tramId: tram.id,
       signalId: signal.id,
-      rearClearDistance: tram.distanceMeters + (frontClearAt - at) * segment.lengthMeters + TRAM_LENGTH_METERS,
+      rearClearDistance: tram.distanceMeters + (frontClearAt - at) * segment.lengthMeters + this.tramLengthMeters,
     };
   }
 
@@ -7482,7 +7509,7 @@ export class SimulationEngine {
       signal.clearAt ?? Math.min(0.98, signal.at + 0.18),
     );
     const rearClearAt = segment
-      ? frontClearAt + TRAM_LENGTH_METERS / segment.lengthMeters
+      ? frontClearAt + this.tramLengthMeters / segment.lengthMeters
       : frontClearAt;
     const rearClearDistance = passage?.rearClearDistance ?? controller.rearClearDistance;
     const fullyClear = tram.segmentId !== signal.segmentId
@@ -7754,9 +7781,9 @@ export class SimulationEngine {
         headwayAheadMeters: leader?.distanceMeters ?? null,
         targetHeadwayMeters: tram.desiredHeadwayMeters,
         onboardPassengers: tram.onboardPassengers,
-        passengerCapacity: TRAM_CAPACITY,
+        passengerCapacity: this.vehicle.passengerCapacity,
         vehicleMassTonnes:
-          (EMPTY_TRAM_MASS_KG + tram.onboardPassengers * PASSENGER_MASS_KG) / 1000,
+          (this.vehicle.emptyMassKg + tram.onboardPassengers * PASSENGER_MASS_KG) / 1000,
         profileLimitKmh: tram.profileLimitMps * 3.6,
         profileReason: tram.profileReason,
         restrictionDistanceMeters: tram.restrictionDistanceMeters,

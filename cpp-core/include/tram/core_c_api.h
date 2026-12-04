@@ -1,12 +1,12 @@
 #pragma once
 
 // Canonical ABI shared by the native core, WASM build and test bridge.
-#define TRAM_CORE_ABI_VERSION 13
+#define TRAM_CORE_ABI_VERSION 14
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// ABI 13 is a singleton per process / WebAssembly instance. Handles are tokens,
+// ABI 14 is a singleton per process / WebAssembly instance. Handles are tokens,
 // not separately allocated simulations. Authority subsystems reset via *_begin.
 typedef void *tram_core_handle;
 int tram_core_abi_version(void);
@@ -76,6 +76,12 @@ double tram_core_speed_profile_target(double, double, double, double, double,
                                       double);
 double tram_core_predictive_eco_target(int, int, double, double, double, double,
                                        double, double, double);
+// Vehicle used by the motion authority: empty mass, passenger mass, passenger
+// cap, traction force, traction power, wheel brake force, track brake force,
+// drivetrain efficiency, regeneration efficiency, receptivity, auxiliary power
+// (SI units). Returns 0 and keeps the previous vehicle if a value is invalid.
+int tram_core_vehicle_configure(double, double, double, double, double, double,
+                                double, double, double, double, double);
 int tram_core_authority_step(int, double, int, double, double, double);
 double tram_core_station_approach_speed(double, double);
 double tram_core_resolve_target_speed(double, int, int, int, int, double, int);
