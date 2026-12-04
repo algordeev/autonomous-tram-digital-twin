@@ -2503,5 +2503,21 @@
         }
       }
     ]
+  },
+  "vehicle": {
+    "id": "hyundai-rotem-izmir",
+    "label": "Hyundai Rotem (Eurotem) five-section low-floor tram",
+    "lengthMeters": 32.2,
+    "passengerCapacity": 285,
+    "maxTractionPowerW": 480000,
+    "scaleForcesToFullLoadMass": true,
+    "sources": {
+      "lengthMeters": "Railway Gazette International, 22 Aug 2016, 'Izmir receives first tram': 32.2 m, five sections",
+      "passengerCapacity": "Railway Gazette International, 22 Aug 2016: 285 passengers including 48 seated",
+      "maxTractionPowerW": "8 x 60 kW motors (Railway Gazette International, 22 Aug 2016); 480 kW (T.C. Kalkinma Bakanligi 2018, Rayli Sistem Araclarinda Yerli Uretim Calisma Grubu Raporu, p. 14)",
+      "emptyMassKg": "Not published; fitted to operator traction energy (docs/CALIBRATION.md)",
+      "auxiliaryPowerW": "Not published; fitted to operator traction energy (docs/CALIBRATION.md)",
+      "forces": "Not published; reference forces scaled by full-load mass (docs/CALIBRATION.md)"
+    }
   }
 }
