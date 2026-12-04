@@ -5,3 +5,6 @@
 *.jpeg binary
 *.pdf binary
 *.wasm binary
+
+# Downloaded source data is stored byte-for-byte (CRLF kept) so checksums hold.
+data/izmir/raw-*/** -text
