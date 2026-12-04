@@ -192,36 +192,52 @@ def fig3_sensitivity_fleet(df: pd.DataFrame, out_dir: Path) -> None:
 
 def fig4_storage_size(df: pd.DataFrame, out_dir: Path) -> None:
     """Reactive metrics against İzmir storage size; all are percentages against
-    the same no-storage reference, so they share one axis."""
-    sizes = at_baseline(df, except_for="storage_scale")
-    rows = sizes[(sizes["scenario"] == "izmir-konak") & (sizes["strategy"] == "reactive")].copy()
+    the same no-storage reference, so they share one axis. Each point is the
+    mean over the fleet phasings measured for that size (the same 08:10-09:10
+    window after 10, 15, 20 and 25 min warm-up); bars span their range."""
+    window_start = BASELINE["start_minute"] + BASELINE["warmup_min"]
+    mask = (
+        (df["scenario"] == "izmir-konak") & (df["strategy"] == "reactive")
+        & (df["start_minute"].astype(float) + df["warmup_min"].astype(float) == window_start)
+        & (df["tram_count_requested"].astype(str) == "default")
+    )
+    for column in ("window_min", "eta_scale", "timestep_ms"):
+        mask &= df[column].astype(float) == float(BASELINE[column])
+    rows = df[mask].copy()
     rows["storage_scale"] = rows["storage_scale"].astype(float)
-    rows = rows.sort_values("storage_scale")
+    columns = [m["column"] for m in METRICS]
+    rows[columns] = rows[columns].astype(float)
+    stats = rows.groupby("storage_scale")[columns].agg(["mean", "min", "max", "count"]).sort_index()
+    scales = stats.index.to_numpy()
+    phasings = int(stats[(columns[0], "count")].max())
     # Label offsets: the 15-min line runs just above energy, so its labels go above
-    # and energy's go below-right; instantaneous labels sit below its line.
-    offsets = {"energy_saving_pct": (12, -11), "peak_15min_reduction_pct": (-6, 10), "peak_reduction_pct": (0, -13)}
+    # and energy's go below-right; instantaneous labels sit above its line.
+    offsets = {"energy_saving_pct": (12, -11), "peak_15min_reduction_pct": (-6, 10), "peak_reduction_pct": (12, 9)}
     fig, ax = plt.subplots(figsize=(5.6, 3.4))
     for metric in METRICS:
-        values = rows[metric["column"]].astype(float)
-        ax.plot(rows["storage_scale"], values, color=metric["color"], marker=metric["marker"], markersize=6,
-                linestyle=metric["linestyle"], linewidth=1.6, label=metric["label"])
-        rolling = rows["peak_15min_reduction_pct"].astype(float)
-        for x, value, rolling_value in zip(rows["storage_scale"], values, rolling):
+        column = metric["column"]
+        mean = stats[(column, "mean")]
+        error = [mean - stats[(column, "min")], stats[(column, "max")] - mean]
+        label = metric["label"] + (f" (mean of {phasings} phasings, range)" if phasings > 1 else "")
+        ax.errorbar(scales, mean, yerr=error, color=metric["color"], marker=metric["marker"], markersize=6,
+                    linestyle=metric["linestyle"], linewidth=1.6, capsize=3, elinewidth=1, label=label)
+        rolling = stats[("peak_15min_reduction_pct", "mean")]
+        for x, value, rolling_value in zip(scales, mean, rolling):
             if x == 0:
                 continue
             # Where energy and 15-min coincide at label precision, one label serves both.
-            if metric["column"] == "energy_saving_pct" and f"{value:.1f}" == f"{rolling_value:.1f}":
+            if column == "energy_saving_pct" and f"{value:.1f}" == f"{rolling_value:.1f}":
                 continue
-            ax.annotate(f"{value:.1f}", (x, value), xytext=offsets[metric["column"]], textcoords="offset points",
+            ax.annotate(f"{value:.1f}", (x, value), xytext=offsets[column], textcoords="offset points",
                         ha="center", va="center", fontsize=8, color=INK)
-    ax.set_xticks(rows["storage_scale"].tolist())
-    ax.set_xticklabels([f"{x:g}×" for x in rows["storage_scale"]], fontsize=8.5)
-    ax.set_xlim(-0.08, rows["storage_scale"].max() + 0.12)
-    ax.set_ylim(0, rows[[m["column"] for m in METRICS]].astype(float).max().max() * 1.25)
+    ax.set_xticks(scales.tolist())
+    ax.set_xticklabels([f"{x:g}×" for x in scales], fontsize=8.5)
+    ax.set_xlim(-0.08, scales.max() + 0.12)
+    ax.set_ylim(0, max(stats[(c, "max")].max() for c in columns) * 1.35)
     ax.set_xlabel("Flywheel storage, multiple of the configured banks", fontsize=9, color=INK)
     ax.set_ylabel("Change relative to no storage (%)", fontsize=9, color=INK)
     style_axes(ax)
-    ax.legend(frameon=False, fontsize=8.5, loc="upper left")
+    ax.legend(frameon=False, fontsize=7.5, loc="upper left")
     fig.tight_layout()
     save(fig, out_dir, "fig4_storage_size")
 
