@@ -5,6 +5,39 @@ Keep a Changelog; release labels use semantic version numbers.
 
 ## Unreleased
 
+### Added
+
+- İzmir Konak calibration against open operator data
+  ([docs/CALIBRATION.md](docs/CALIBRATION.md)): the monthly traction energy
+  per km (stored byte-for-byte with checksums in `data/izmir/`), a 3.04 kWh/km
+  non-summer target, and scripts for the target, the geometry fit, the
+  mass × auxiliary-power grid, the fit and the commercial speed.
+- Per-network vehicle profiles (C ABI 14, `tram_core_vehicle_configure`): a
+  network may define its own length, capacity, mass, power, forces and
+  auxiliary load. İzmir runs the Hyundai Rotem tram (32.2 m, 285 passengers,
+  480 kW), with a fitted 42.5 t empty mass and 29.3 kW auxiliary power. The
+  Nizhny networks keep the reference vehicle and their results are unchanged.
+- `--empty-mass-kg` and `--aux-power-kw` for energy cases; `vehicle_mass_kg`
+  and `aux_kw` columns in the results.
+- Fleet-phasing replicates in the energy sweeps; the braking study covers both
+  vehicles.
+
+### Changed
+
+- İzmir platform positions fitted to the official inter-stop distances (cycle
+  23,544 → 24,537 m); approach detectors stay 160 m before their platforms.
+- İzmir results regenerated with the calibrated model: reactive flywheel
+  saving 13.9% (was 22.0%), 0.384 kWh/vkm (was 0.297), 15-min peak reduction
+  14.9% (was 22.6%), instantaneous peak reduction 17.7% (was 12.4%;
+  21.3 ± 3.0% over four phasings).
+
+### Fixed
+
+- At İzmir's two-track terminals a tram may enter a crossing behind a leader
+  that is berthed at the other platform.
+
+## 0.1.0 - 2026-11-09
+
 ### Fixed
 
 - A crossing whose entry detection was lost is released once the owner's

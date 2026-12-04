@@ -125,19 +125,23 @@ on İzmir and Nizhny Novgorod Routes 2 + 21, an independent per-step checker
 found no collision, separation, overtaking, crossing or locked-points
 violation, and no session needed an operator to recover. When one İzmir tram
 is held for 2–10 minutes, headway regulation brings the line back within the
-recovery band after 48–60 minutes and back on the exact timetable pattern
-after 59–68 minutes. With regulation off, the line does not recover from a 5-
-or 10-minute hold within the 105-minute run: the gaps grow to 19 and 24
-minutes. Against a
+recovery band after 23–69 minutes, and after a 2- or 5-minute hold back on
+the exact timetable pattern after 65–73 minutes. With regulation off, the line
+does not recover from any hold within the 105-minute run: the gaps grow to
+14–25 minutes. Against a
 no-storage reference on the same service, reactive wayside flywheels cut grid
-energy per vehicle-km by 22.0% on İzmir and 23.1–23.9% on the Nizhny Novgorod
+energy per vehicle-km by 13.9% on İzmir and 23.1–23.9% on the Nizhny Novgorod
 networks; across time of day and fleet size the İzmir saving stays in
-21.2–25.1%. Averaged over 15 minutes (a common billed-demand interval), the
-İzmir peak falls by 22.6%, while the instantaneous peak reduction ranges from
-3.3% to 20.5%. The current predictive controller gives the same results as
-reactive flywheels: its traction guidance does not act while the flywheels
-are installed. These are simulator checks and comparative results, not
-certified signalling or calibrated measurements. The fault injection,
+8.3–14.7%. The İzmir model is calibrated: its vehicle mass and auxiliary power
+are fitted so that a no-storage service day uses the operator's published
+3.04 kWh per vehicle-km ([docs/CALIBRATION.md](docs/CALIBRATION.md)), and its
+large auxiliary load, which storage cannot reduce, keeps the relative saving
+lower than on Nizhny. Averaged over 15 minutes (a common billed-demand
+interval), the İzmir peak falls by 14.9%; the instantaneous peak reduction,
+21.3 ± 3.0% over four fleet phasings, depends strongly on how trams are
+phased. The current predictive controller gives no clear benefit over
+reactive flywheels. These are simulator checks and model results, not
+certified signalling or measured savings. The fault injection,
 disturbance, braking and energy studies, their limitations and figures are in
 [docs/RESULTS.md](docs/RESULTS.md):
 
