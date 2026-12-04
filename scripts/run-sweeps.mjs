@@ -29,7 +29,8 @@ const CASE_SCRIPT = fileURLToPath(new URL("./run-energy-case.mjs", import.meta.u
 const STRATEGY_NAMES = ["none", "reactive", "predictive"];
 
 // The documented benchmark (docs/EXPERIMENTS.md) the sweep must reproduce first.
-const EXPECTED_BASELINE = { energySavingPct: 22.0, peakReductionPct: 12.4, tolerance: 0.05 };
+// Calibrated İzmir model (v0.2.0); v0.1.0 gave 22.0% and 12.4%.
+const EXPECTED_BASELINE = { energySavingPct: 13.9, peakReductionPct: 17.7, tolerance: 0.05 };
 
 const { values } = parseArgs({
   options: {
@@ -60,6 +61,18 @@ const SWEEPS = [
   ...[0, 0.5, 1, 1.5].map((storageScale) => ({ sweep: "storage", ...baseline("izmir-konak", { storageScale }) })),
   // Nominal η is 0.95; scales above 1/0.95 would exceed η = 1 and are rejected.
   ...[0.9, 0.95, 1].map((etaScale) => ({ sweep: "efficiency", ...baseline("izmir-konak", { etaScale }) })),
+  // The study is deterministic, so peak metrics have no seeds. Their main
+  // uncertainty is fleet phasing (when trams accelerate together), which a
+  // longer warm-up over the same measured 08:10-09:10 window changes; four
+  // phasings per storage size stand in for seeds.
+  ...[0.5, 1, 1.5].flatMap((storageScale) => [10, 15, 20, 25].map((warmupMinutes) => ({
+    sweep: "phasing",
+    ...baseline("izmir-konak", {
+      storageScale,
+      warmupMinutes,
+      startMinute: BASELINE.startMinute - (warmupMinutes - BASELINE.warmupMinutes),
+    }),
+  }))),
 ];
 
 // One run per distinct parameter set: the baseline appears in several sweeps.
