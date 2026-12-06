@@ -44,6 +44,8 @@ export const stepEngine = (engine) => engine.stepFixed(FIXED_STEP_SECONDS);
 const ON_LINE = new Set(["in-service", "to-depot"]);
 // Physical service-brake limit (control_parameters.hpp, kServiceDecelerationMps2).
 const SERVICE_DECELERATION_MPS2 = 1.25;
+// Drawn distance within which a following segment counts as the same track.
+const CONTINUATION_TOLERANCE_METERS = 40;
 
 /**
  * Independent invariant checks on every step, from engine geometry rather than
@@ -166,21 +168,38 @@ export class SafetyOracle {
     if (best) return best;
     // Walk forward over following segments; a segment leading straight back to
     // where this one started is the opposite track at a terminus, not the way ahead.
-    const frontier = [{ node: segment.to, from: segment.from, travelled: (1 - tram.progress) * segment.lengthMeters, depth: 0 }];
+    // Stations share one node name for both directions, so a following segment
+    // must also start where this one ends on the drawing: where the two
+    // directions run on separate streets (İzmir, Alsancak), the other
+    // direction's segment leaves the shared node from its own platform.
+    const frontier = [{ segment, node: segment.to, from: segment.from, travelled: (1 - tram.progress) * segment.lengthMeters, depth: 0 }];
     while (frontier.length > 0) {
-      const { node, from, travelled, depth } = frontier.shift();
+      const { segment: current, node, from, travelled, depth } = frontier.shift();
       if (travelled > 60 || depth > 4) continue;
       for (const next of this.outgoing.get(node) ?? []) {
-        if (next.to === from) continue;
+        if (next.to === from || !this.continues(current, next)) continue;
         for (const other of bySegment.get(next.id) ?? []) {
           if (other === tram) continue;
           const gap = travelled + other.progress * next.lengthMeters;
           if (best === null || gap < best.gap) best = { gap, other };
         }
-        frontier.push({ node: next.to, from: next.from, travelled: travelled + next.lengthMeters, depth: depth + 1 });
+        frontier.push({ segment: next, node: next.to, from: next.from, travelled: travelled + next.lengthMeters, depth: depth + 1 });
       }
     }
     return best;
+  }
+
+  /**
+   * Whether `next` is the same track continuing from the end of `segment`: it
+   * starts within CONTINUATION_TOLERANCE_METERS of where `segment` ends on the
+   * drawing (largest legitimate gap: 12 m, Nizhny N2B12; the other İzmir
+   * direction at Alsancak Gar starts 122 m away).
+   */
+  continues(segment, next) {
+    const end = segment.points[segment.points.length - 1];
+    const start = next.points[0];
+    const metersPerUnit = segment.lengthMeters / segment.lengthRef;
+    return Math.hypot(start.x - end.x, start.y - end.y) * metersPerUnit <= CONTINUATION_TOLERANCE_METERS;
   }
 
   /** İzmir terminals have two berths on one track model; side-by-side trams there are not in line. */
