@@ -1,0 +1,123 @@
+{
+  "gitCommit": "f2c0378",
+  "node": "v24.19.0",
+  "results": [
+    {
+      "label": "izmir-konak baseline, warm-up 10 min",
+      "group": "izmir-baseline",
+      "scenario": "izmir-konak",
+      "startMinute": 480,
+      "warmupMinutes": 10,
+      "windowMinutes": 60,
+      "gridWhPerVkmNone": 2713.85870128542,
+      "gridWhPerVkmReactive": 2415.678728663215,
+      "auxiliaryWhPerVkm": 1337.7861083119762,
+      "auxiliarySharePct": 49.29461167887383,
+      "savedWhPerVkm": 298.1799726222048,
+      "energySavingPct": 10.987306468128637,
+      "tractionShareSavingPct": 21.66891297339858
+    },
+    {
+      "label": "izmir-konak baseline, warm-up 15 min",
+      "group": "izmir-baseline",
+      "scenario": "izmir-konak",
+      "startMinute": 475,
+      "warmupMinutes": 15,
+      "windowMinutes": 60,
+      "gridWhPerVkmNone": 2744.566390629105,
+      "gridWhPerVkmReactive": 2431.18730439285,
+      "auxiliaryWhPerVkm": 1348.0524218171388,
+      "auxiliarySharePct": 49.11713655096317,
+      "savedWhPerVkm": 313.37908623625526,
+      "energySavingPct": 11.418163805628437,
+      "tractionShareSavingPct": 22.44009678634659
+    },
+    {
+      "label": "izmir-konak baseline, warm-up 20 min",
+      "group": "izmir-baseline",
+      "scenario": "izmir-konak",
+      "startMinute": 470,
+      "warmupMinutes": 20,
+      "windowMinutes": 60,
+      "gridWhPerVkmNone": 2758.9064755613704,
+      "gridWhPerVkmReactive": 2441.9522578571978,
+      "auxiliaryWhPerVkm": 1348.4202357319737,
+      "auxiliarySharePct": 48.87517020516627,
+      "savedWhPerVkm": 316.9542177041726,
+      "energySavingPct": 11.488400223486376,
+      "tractionShareSavingPct": 22.471273292429235
+    },
+    {
+      "label": "izmir-konak baseline, warm-up 25 min",
+      "group": "izmir-baseline",
+      "scenario": "izmir-konak",
+      "startMinute": 465,
+      "warmupMinutes": 25,
+      "windowMinutes": 60,
+      "gridWhPerVkmNone": 2693.835217797137,
+      "gridWhPerVkmReactive": 2383.96438219772,
+      "auxiliaryWhPerVkm": 1296.4985678068795,
+      "auxiliarySharePct": 48.12835466851908,
+      "savedWhPerVkm": 309.87083559941675,
+      "energySavingPct": 11.502961782970944,
+      "tractionShareSavingPct": 22.175818232605383
+    },
+    {
+      "label": "nizhny-route-2 baseline",
+      "group": "nizhny-route-2",
+      "scenario": "nizhny-route-2",
+      "startMinute": 480,
+      "warmupMinutes": 10,
+      "windowMinutes": 60,
+      "gridWhPerVkmNone": 1353.211470738325,
+      "gridWhPerVkmReactive": 1029.8975900936748,
+      "auxiliaryWhPerVkm": 178.38292878709152,
+      "auxiliarySharePct": 13.182191597131828,
+      "savedWhPerVkm": 323.3138806446502,
+      "energySavingPct": 23.89233964062151,
+      "tractionShareSavingPct": 27.5200907281048
+    },
+    {
+      "label": "nizhny-routes-2-21 baseline",
+      "group": "nizhny-routes-2-21",
+      "scenario": "nizhny-routes-2-21",
+      "startMinute": 480,
+      "warmupMinutes": 10,
+      "windowMinutes": 60,
+      "gridWhPerVkmNone": 1507.2235412355808,
+      "gridWhPerVkmReactive": 1158.7141707616645,
+      "auxiliaryWhPerVkm": 193.5398910664016,
+      "auxiliarySharePct": 12.840821933270952,
+      "savedWhPerVkm": 348.5093704739163,
+      "energySavingPct": 23.122606629950713,
+      "tractionShareSavingPct": 26.52917012623507
+    },
+    {
+      "label": "izmir-konak full service day",
+      "group": "izmir-day",
+      "scenario": "izmir-konak",
+      "startMinute": 350,
+      "warmupMinutes": 10,
+      "windowMinutes": 1100,
+      "gridWhPerVkmNone": 3037.9727980264297,
+      "gridWhPerVkmReactive": 2704.5398038546305,
+      "auxiliaryWhPerVkm": 1634.1094998800934,
+      "auxiliarySharePct": 53.78947108880193,
+      "savedWhPerVkm": 333.43299417179924,
+      "energySavingPct": 10.975509536767698,
+      "tractionShareSavingPct": 23.75110130823028
+    }
+  ],
+  "summary": {
+    "izmirBaselinePhasings": {
+      "energySavingPct": {
+        "mean": 11.3492080700536,
+        "sd": 0.2440917332736774
+      },
+      "tractionShareSavingPct": {
+        "mean": 22.189025321194947,
+        "sd": 0.37121066768010386
+      }
+    }
+  }
+}
