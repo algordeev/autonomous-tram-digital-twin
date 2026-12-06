@@ -47,12 +47,14 @@ under the [Open Database License](https://www.openstreetmap.org/copyright).
 | `t2-tracks-overpass.json` | `t2-tracks.overpassql`: tram route relations, track ways with geometry, stops, crossings and signals on the track | 2026-12-06 13:54 UTC |
 | `t2-signals-overpass.json` | `t2-signals.overpassql`: traffic signals within 30 m of the T2 track | 2026-12-06 13:57 UTC |
 | `t2-crossing-roads-overpass.json` | `t2-crossing-roads.overpassql`: roads through each tram level crossing, with geometry | 2026-12-06 14:13 UTC |
+| `halkapinar-yard-overpass.json` | `halkapinar-yard.overpassql`: tram tracks, platforms, switches and buffer stops around Halkapınar terminus and depot | 2026-12-06 16:57 UTC |
 
 Re-run a query with
 `curl --data-urlencode data@osm-2026-12-06/t2-tracks.overpassql https://overpass-api.de/api/interpreter`;
 OSM changes over time, so a new response will differ. Checksums are in
 [`osm-2026-12-06/SHA256SUMS`](osm-2026-12-06/SHA256SUMS).
 
-`python3 scripts/izmir_osm_geometry.py` draws the İzmir track from these files
-and places the three signalised crossings at their OSM intersections;
+`python3 scripts/izmir_osm_geometry.py` draws the İzmir track from these files,
+draws the Halkapınar depot leads and stabling tracks from the yard file, and
+places the three signalised crossings at their OSM intersections;
 `--check` verifies that every platform is drawn at its OSM stop.
