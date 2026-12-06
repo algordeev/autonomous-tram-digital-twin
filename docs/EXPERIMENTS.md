@@ -108,11 +108,11 @@ The predictive controller does not clearly improve on reactive flywheels.
 Both strategies run the same SOC and forecast dispatch, and the only
 difference is a traction-guidance rule that limits accelerating trams above
 the section's grid setpoint. On Nizhny it never fires while the flywheels hold
-the grid at that setpoint. On the calibrated İzmir line it fires, and its
-higher instantaneous peak reduction (20.9% against 17.7%) is within the spread
-between fleet phasings (reactive 21.3 ± 3.0%, predictive 23.1 ± 3.0% over four
-phasings; see [RESULTS.md](RESULTS.md#sensitivity)); its energy saving is the
-same. Earlier versions of this table showed predictive differences
+the grid at that setpoint. On the calibrated İzmir line it fires 146 times in
+the hour, but its energy saving and instantaneous peak reduction are the same
+as reactive here, and over four fleet phasings its peak reduction
+(17.2 ± 4.3%) is within the spread of reactive (18.4 ± 4.3%; see
+[RESULTS.md](RESULTS.md#sensitivity)). Earlier versions of this table showed predictive differences
 (for example 14.5% peak reduction on İzmir, 28.5% on Route 2). They were
 artefacts of two errors in that threshold, fixed in `f2e75e0`. The traction
 guidance should not be presented as a benefit.

@@ -15,7 +15,7 @@ Keep a Changelog; release labels use semantic version numbers.
 - Per-network vehicle profiles (C ABI 14, `tram_core_vehicle_configure`): a
   network may define its own length, capacity, mass, power, forces and
   auxiliary load. İzmir runs the Hyundai Rotem tram (32.2 m, 285 passengers,
-  480 kW), with a fitted 42.5 t empty mass and 29.3 kW auxiliary power. The
+  480 kW), with a fitted 42.5 t empty mass and 30.7 kW auxiliary power. The
   Nizhny networks keep the reference vehicle and their results are unchanged.
 - `--empty-mass-kg` and `--aux-power-kw` for energy cases; `vehicle_mass_kg`
   and `aux_kw` columns in the results.
@@ -24,17 +24,32 @@ Keep a Changelog; release labels use semantic version numbers.
 
 ### Changed
 
-- İzmir platform positions fitted to the official inter-stop distances (cycle
-  23,544 → 24,537 m); approach detectors stay 160 m before their platforms.
-- İzmir results regenerated with the calibrated model: reactive flywheel
-  saving 13.9% (was 22.0%), 0.384 kWh/vkm (was 0.297), 15-min peak reduction
-  14.9% (was 22.6%), instantaneous peak reduction 17.7% (was 12.4%;
-  21.3 ± 3.0% over four phasings).
+- İzmir platform positions fitted to the official inter-stop distances, with
+  the Atatürk Spor Salonu → Alsancak Gar leg, which the operator lists as
+  374 m, set to the 557 m it lists for the other direction (cycle
+  23,544 → 24,720 m); approach detectors stay 160 m before their platforms.
+- İzmir track drawn from OpenStreetMap (© OpenStreetMap contributors, ODbL,
+  snapshot in `data/izmir/osm-2026-12-06/`): each direction on its own track,
+  including the separate street towards Fahrettin Altay between Halkapınar and
+  Alsancak Gar and the Göztepe–Üçkuyular tracks, which were drawn swapped.
+  Curve speed limits now follow the real alignment. Telemetry readers on a
+  street their direction does not use are removed.
+- İzmir signalised crossings moved to their OSM intersections (they were up to
+  560 m away); the inbound Üçkuyular signal is removed, because that track
+  crosses no signalised road there.
+- İzmir results regenerated with the calibrated model on the OSM track:
+  reactive flywheel saving 11.0% (was 22.0%), 0.298 kWh/vkm (was 0.297),
+  15-min peak reduction 11.2% (was 22.6%), instantaneous peak reduction 21.4%
+  (was 12.4%; 18.4 ± 4.3% over four phasings). Simulated commercial speed
+  24.3–25.6 km/h against the 24 km/h planned. Safety stress, fault ablation
+  and disturbance runs: no violations.
 
 ### Fixed
 
 - At İzmir's two-track terminals a tram may enter a crossing behind a leader
   that is berthed at the other platform.
+- The safety oracle no longer takes a tram on the other direction's track for
+  the tram ahead where the two İzmir directions run on separate streets.
 
 ## 0.1.0 - 2026-11-09
 

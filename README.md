@@ -125,20 +125,21 @@ on İzmir and Nizhny Novgorod Routes 2 + 21, an independent per-step checker
 found no collision, separation, overtaking, crossing or locked-points
 violation, and no session needed an operator to recover. When one İzmir tram
 is held for 2–10 minutes, headway regulation brings the line back within the
-recovery band after 23–69 minutes, and after a 2- or 5-minute hold back on
-the exact timetable pattern after 65–73 minutes. With regulation off, the line
-does not recover from any hold within the 105-minute run: the gaps grow to
-14–25 minutes. Against a
+recovery band after 23–92 minutes and back on the exact timetable pattern
+after 33–92 minutes. With regulation off, the line does not recover from a 5-
+or 10-minute hold within the 105-minute run, and the gaps grow to 14–25
+minutes. Against a
 no-storage reference on the same service, reactive wayside flywheels cut grid
-energy per vehicle-km by 13.9% on İzmir and 23.1–23.9% on the Nizhny Novgorod
+energy per vehicle-km by 11.0% on İzmir and 23.1–23.9% on the Nizhny Novgorod
 networks; across time of day and fleet size the İzmir saving stays in
-8.3–14.7%. The İzmir model is calibrated: its vehicle mass and auxiliary power
-are fitted so that a no-storage service day uses the operator's published
-3.04 kWh per vehicle-km ([docs/CALIBRATION.md](docs/CALIBRATION.md)), and its
+8.1–12.0%. The İzmir model is calibrated: it runs on a track drawn from
+OpenStreetMap, and its vehicle mass and auxiliary power are fitted so that a
+no-storage service day uses the operator's published 3.04 kWh per vehicle-km
+([docs/CALIBRATION.md](docs/CALIBRATION.md)), and its
 large auxiliary load, which storage cannot reduce, keeps the relative saving
 lower than on Nizhny. Averaged over 15 minutes (a common billed-demand
-interval), the İzmir peak falls by 14.9%; the instantaneous peak reduction,
-21.3 ± 3.0% over four fleet phasings, depends strongly on how trams are
+interval), the İzmir peak falls by 11.2%; the instantaneous peak reduction,
+18.4 ± 4.3% over four fleet phasings, depends strongly on how trams are
 phased. The current predictive controller gives no clear benefit over
 reactive flywheels. These are simulator checks and model results, not
 certified signalling or measured savings. The fault injection,
@@ -221,3 +222,8 @@ The repository is currently marked `UNLICENSED` while the public-use licence is
 being selected. Source visibility alone does not grant permission to reuse or
 redistribute the code. Add an OSI-approved `LICENSE` before inviting external
 reuse.
+
+The İzmir track geometry and crossing positions are derived from
+OpenStreetMap data, © OpenStreetMap contributors, available under the Open
+Database License (ODbL); the snapshot and its sources are described in
+[data/izmir/README.md](data/izmir/README.md).
