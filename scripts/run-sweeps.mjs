@@ -29,8 +29,9 @@ const CASE_SCRIPT = fileURLToPath(new URL("./run-energy-case.mjs", import.meta.u
 const STRATEGY_NAMES = ["none", "reactive", "predictive"];
 
 // The documented benchmark (docs/EXPERIMENTS.md) the sweep must reproduce first.
-// Calibrated İzmir model (v0.2.0); v0.1.0 gave 22.0% and 12.4%.
-const EXPECTED_BASELINE = { energySavingPct: 13.9, peakReductionPct: 17.7, tolerance: 0.05 };
+// Calibrated İzmir model on the OpenStreetMap track (v0.2.0); v0.1.0 gave
+// 22.0% and 12.4%.
+const EXPECTED_BASELINE = { energySavingPct: 11.0, peakReductionPct: 21.4, tolerance: 0.05 };
 
 const { values } = parseArgs({
   options: {
