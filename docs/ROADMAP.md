@@ -55,6 +55,24 @@ This roadmap follows the TÜBİTAK 2209-A project plan. Results so far are in
 - Emergency braking of a full tram on a downgrade, where the level-track case
   already uses 96% of the available brake force.
 
+### (f) All signalised crossings on the İzmir line
+
+The İzmir model has three signalised road crossings. OpenStreetMap shows
+traffic signals near about 22 of the 42 places where roads cross the track
+(see [CALIBRATION.md](CALIBRATION.md#line-geometry)).
+
+- Take every crossing from the OSM snapshot already in
+  [data/izmir/osm-2026-12-06](../data/izmir/osm-2026-12-06/), and check each
+  signal's position.
+- Find a source for the signal timings (cycle, green time, tram priority).
+  If none is public, use a clearly labelled assumption and test how much the
+  results depend on it.
+- Refit the two free parameters (empty mass, auxiliary power) to the
+  3.04 kWh/km target, then rerun the commercial-speed check, the energy sweeps
+  and the safety runs.
+- Report how energy per km, peaks and commercial speed shift from the
+  three-crossing model.
+
 ## Explicitly out of scope for now
 
 - Photorealistic 3D visualization;
