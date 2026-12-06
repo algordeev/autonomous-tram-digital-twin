@@ -5705,7 +5705,11 @@
       "directionShortName": "→ F.Altay",
       "routeId": "izmir-konak",
       "displayAt": 0.878227,
-      "terminal": true
+      "terminal": true,
+      "crossoverMeters": [
+        128,
+        159
+      ]
     },
     {
       "id": "IZK-RI01",
@@ -5895,7 +5899,11 @@
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
       "displayAt": 0.893525,
-      "terminal": true
+      "terminal": true,
+      "crossoverMeters": [
+        39,
+        71
+      ]
     },
     {
       "id": "DET-GAZI-O",

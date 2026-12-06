@@ -24,7 +24,9 @@ fitted by scripts/izmir_fit_geometry.py. Only the drawn polylines change:
    the terminus, reached past the platform ends over the yard loop. Each
    depot lead (drawing and depot animation only; where trams enter and leave
    service does not change) runs from its portal along the drawn track to
-   the platform end, then over the yard loop to the depot marker.
+   the platform end, then over the yard loop to the depot marker. Each
+   terminal reader records how far its scissors crossover lies before the
+   stop, so the renderer can draw the trams changing track there.
 5. The three signalised crossings move to their real intersections: the stop
    line 10 m before the first OSM centreline of the crossing road, the
    clearance point 10 m after the last (an assumption; OSM has no stop lines).
@@ -65,6 +67,7 @@ DEPOT_LEADS = {
     "D-HALKAPINAR-OUT": [("IZK-O01", "portal", 0.0), ("IZK-I18", 1.0, "tip")],
 }
 TERMINAL_READER = "IZK-RI18"
+CROSSOVER_SEARCH_M = 250  # scissors crossover switches within this distance of a terminal stop
 DEPOT_MARKER_ABOVE_YARD = 7.0  # canvas units north of the northernmost stabling track
 OUTBOUND, INBOUND = 12342706, 12342705  # T2 relations, -> Fahrettin Altay / -> Halkapinar
 
@@ -473,6 +476,27 @@ def update_depot(network: dict) -> None:
         portal["trackPoints"] = rounded(deduplicated)
 
 
+def mark_terminal_crossovers(network: dict, stops: dict) -> None:
+    """Distance range from each terminal stop to its scissors crossover (display only).
+
+    The trams are bidirectional: they leave a terminus driving from the other
+    cab along the track they arrived on and change track on the scissors
+    crossover; a tram bound for the second platform changes track on the same
+    crossover before the stop. The renderer draws that move over this range.
+    """
+    switches = [(e["lat"], e["lon"]) for e in json.loads(OSM.read_text(encoding="utf-8"))["elements"]
+                if e["type"] == "node" and e.get("tags", {}).get("railway") == "switch"]
+    for reader in network["readers"]:
+        if reader["kind"] != "station" or not reader.get("terminal"):
+            continue
+        direction = reader["segmentId"].split("-")[1][0]
+        stop = metres(*stops[(direction, OSM_NAMES.get(reader["label"], reader["label"]))][1])
+        near = sorted(d for d in (math.dist(stop, metres(*s)) for s in switches) if d <= CROSSOVER_SEARCH_M)
+        if len(near) != 4:
+            raise SystemExit(f"{reader['id']}: expected 4 crossover switches, found {len(near)}")
+        reader["crossoverMeters"] = [round(near[0]), round(near[-1])]
+
+
 def update_markers(network: dict) -> None:
     segments = {s["id"]: s for s in network["segments"]}
     for substation in network["tractionPowerSystem"]["substations"]:
@@ -516,6 +540,7 @@ def main() -> None:
         sys.exit(0 if check(network, stops) <= CHECK_TOLERANCE_M else 1)
     report, drawn = redraw(network, cycle, stops)
     update_markers(network)
+    mark_terminal_crossovers(network, stops)
     for line in place_signals(network, cycle, split, drawn):
         print(line)
     scales = [scale for _, scale, _ in report]

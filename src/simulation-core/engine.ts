@@ -105,6 +105,11 @@ export interface RFIDReader {
   showLabel?: boolean;
   render?: boolean;
   displayAt?: number;
+  /**
+   * Terminal only, display only: distance range (m) before the stop of the
+   * scissors crossover where bidirectional trams change track.
+   */
+  crossoverMeters?: [number, number];
   labelDistancePx?: number;
   /** Shared departure-board identity for differently named opposite platforms. */
   stopBoardId?: string;
