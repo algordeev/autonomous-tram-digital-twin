@@ -41,9 +41,12 @@ Keep a Changelog; release labels use semantic version numbers.
   New map-focus views for the termini and the split-track sections.
 - İzmir termini (display only): the double-ended trams no longer turn round
   at the buffer stop. A tram leaves from its other cab back along its
-  platform track and changes track on the scissors crossover, at the OSM
+  platform track and changes track on the scissors crossover, from the OSM
   switch positions (39–71 m before the Halkapınar stop, 128–159 m before
-  Fahrettin Altay); a tram for P2 crosses before the stop. The engine's
+  Fahrettin Altay); a tram for P2 crosses before the stop, over the drawn
+  P2 junction. Every drawn crossover is at least five times as long as the
+  sideways distance it covers, so a tram turns by at most about 18°, and a
+  drawn tram never moves backwards against the model. The engine's
   reversal loop, and so the physics, is unchanged.
 - İzmir signalised crossings moved to their OSM intersections (they were up to
   560 m away); the inbound Üçkuyular signal is removed, because that track

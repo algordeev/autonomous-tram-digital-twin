@@ -126,7 +126,10 @@ ends over the yard loop; where trams enter and leave service is unchanged.
 At each terminus the script also records where the four scissors switches
 are, measured back from the stop along the track (`crossoverMeters`), and
 the map uses them to draw the double-ended trams leaving from the other cab
-and changing track there. The engine still runs the reversal as a short loop
+and changing track there. The second platform is drawn wider apart than the
+real tracks so two trams stay readable, so its junction is drawn longer
+than the real scissors (at least five times its sideways offset) and ends
+before the approach detector, 160 m out, where the platform is assigned. The engine still runs the reversal as a short loop
 along the other platform track, so its distances are unchanged.
 
 **Curves.** The engine takes curve speed limits from the drawn track (comfort
