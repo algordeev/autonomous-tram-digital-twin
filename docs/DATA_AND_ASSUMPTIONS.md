@@ -53,8 +53,12 @@ stored or derived separately and must be used for speed, headway and energy
 calculations. The 12.8 km İzmir value is the public one-way corridor length;
 the simulated directed cycle includes both directions and terminal connectors.
 Since v0.2.0 every İzmir platform-to-platform leg equals the operator's
-published inter-stop distance (12,341 m towards Fahrettin Altay, 12,196 m
-towards Halkapınar; the cycle grew from 23,544 m to 24,537 m); see
+published inter-stop distance (12,341 m towards Fahrettin Altay; 12,379 m
+towards Halkapınar, after correcting one leg the operator lists as 374 m to
+557 m; the cycle grew from 23,544 m to 24,720 m). The İzmir track is drawn
+from OpenStreetMap (© OpenStreetMap contributors, ODbL), each direction on its
+own track, so the drawn curves, from which the engine takes curve speed
+limits, follow the real alignment; see
 [CALIBRATION.md](CALIBRATION.md#line-geometry).
 
 ## Physical assumptions

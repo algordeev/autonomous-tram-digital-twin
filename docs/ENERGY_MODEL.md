@@ -56,11 +56,11 @@ line; sources, fit and uncertainty are in [CALIBRATION.md](CALIBRATION.md).
 | Length, capacity | 32.2 m, 285 passengers | Published (Railway Gazette International, 2016) |
 | Traction power, electric-brake limit | 480 kW (8 × 60 kW) | Published (Railway Gazette International, 2016; T.C. Kalkınma Bakanlığı, 2018) |
 | Empty mass | 42,500 kg | Fitted (with auxiliary power) to 3.04 kWh/km; confounded with auxiliary power |
-| Auxiliary demand (non-summer mean) | 29.3 kW | Fitted; includes any line losses, which are not modelled |
+| Auxiliary demand (non-summer mean) | 30.7 kW | Fitted; includes any line losses, which are not modelled |
 | Traction / wheel-brake / track-brake force | 57.2 / 92.9 / 64.3 kN | Reference forces × full-load mass ratio 1.787 |
 | Efficiencies, receptivity, running resistance, limits | as reference | Unchanged assumptions |
 
-With these values the no-storage İzmir model uses 3.037 kWh per vehicle-km
+With these values the no-storage İzmir model uses 3.038 kWh per vehicle-km
 over a service day, against the operator's non-summer mean of 3.04 kWh/km
 (range 2.39–3.88). Absolute İzmir energy is therefore calibrated for the
 non-summer average only: auxiliary power is constant (no seasonal heating or
