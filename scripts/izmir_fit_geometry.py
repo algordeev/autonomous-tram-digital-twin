@@ -6,6 +6,8 @@ sol = towards Fahrettin Altay, sag = towards Halkapinar) give the distance
 from each stop to the next along each direction. The network config keeps its
 topology and drawn geometry; only physical positions change:
 
+One official distance is corrected (see CORRECTIONS below).
+
 1. Station platforms, in cycle order from Halkapinar, are the knots. A
    station reader's platform (where trams stop) is at `displayAt`; `at` is
    its approach detector. Each platform keeps its order and moves so that
@@ -64,6 +66,14 @@ NAMES = {
     "Alsancak Stadyumu": "Alsancak Stadyumu",
 }
 TOLERANCE_M = 0.5
+# Corrections to the official distances, (file, from, to) -> metres. The
+# towards-Halkapinar file gives Ataturk Spor Salonu -> Alsancak Gar as 374 m,
+# but the two stops are 552 m apart in a straight line (official stop
+# positions) and the OpenStreetMap track between them is 576 m. The operator's
+# own figure for the same pair of stops in the other direction, 557 m, is used.
+CORRECTIONS = {
+    ("tramvay-konak-durak-mesafeleri-sag.csv", "Atatürk Kapalı Spor Salonu", "Alsancak Gar"): 557.0,
+}
 
 
 def official_legs() -> list[tuple[str, str, float]]:
@@ -74,7 +84,9 @@ def official_legs() -> list[tuple[str, str, float]]:
             rows = list(csv.DictReader(handle, delimiter=";"))
         stops = [NAMES[row["ISTASYON_ADI"].strip()] for row in rows]
         for index in range(1, len(rows)):
-            legs.append((stops[index - 1], stops[index], float(rows[index]["MESAFE"])))
+            official = float(rows[index]["MESAFE"])
+            legs.append((stops[index - 1], stops[index],
+                         CORRECTIONS.get((name, stops[index - 1], stops[index]), official)))
     return legs
 
 

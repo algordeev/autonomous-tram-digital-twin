@@ -344,7 +344,7 @@
           "y": 319.1954366429256
         }
       ],
-      "lengthMeters": 1247.515,
+      "lengthMeters": 1247.516,
       "label": "Gazi Bulvarı → Konak İskele",
       "elevationChangeMeters": 0
     },
@@ -420,7 +420,7 @@
           "y": 412.9462020952487
         }
       ],
-      "lengthMeters": 1210.919,
+      "lengthMeters": 1210.92,
       "label": "Karataş → Karantina",
       "elevationChangeMeters": 0
     },
@@ -1180,7 +1180,7 @@
           "y": 184.11056660443202
         }
       ],
-      "lengthMeters": 382.12,
+      "lengthMeters": 395.818,
       "label": "Hocazade Camii → Atatürk Kapalı Spor Salonu",
       "elevationChangeMeters": 0
     },
@@ -1218,7 +1218,7 @@
           "y": 141.95726920760887
         }
       ],
-      "lengthMeters": 427.001,
+      "lengthMeters": 596.303,
       "label": "Atatürk Kapalı Spor Salonu → Alsancak Gar",
       "elevationChangeMeters": 0
     },
@@ -1714,24 +1714,24 @@
     {
       "id": "IZK-RI13",
       "segmentId": "IZK-I13",
-      "at": 0.50802,
+      "at": 0.490438,
       "kind": "station",
       "label": "Atatürk Kapalı Spor Salonu",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.926737
+      "displayAt": 0.894665
     },
     {
       "id": "IZK-RI14",
       "segmentId": "IZK-I14",
-      "at": 0.435608,
+      "at": 0.59585,
       "kind": "station",
       "label": "Alsancak Gar",
       "directionLabel": "→ Halkapınar",
       "directionShortName": "→ Halkapınar",
       "routeId": "izmir-konak",
-      "displayAt": 0.810314
+      "displayAt": 0.86417
     },
     {
       "id": "IZK-RI15",
@@ -2058,7 +2058,7 @@
         },
         {
           "segmentId": "IZK-I13",
-          "progress": 0.210622
+          "progress": 0.203333
         },
         {
           "segmentId": "IZK-I15",
