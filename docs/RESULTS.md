@@ -63,7 +63,7 @@ run on the control logic after the liveness fixes described
 [below](#liveness-gaps-found-and-fixed): an earlier run of the same stress test
 found three gaps that needed an operator to clear, and all numbers on this page
 come from the fixed logic (Nizhny `cddcca2`; İzmir, rerun with the calibrated
-vehicle and geometry, `470c807`).
+vehicle on the OpenStreetMap track, `d0dfa5b`).
 
 ### Safety stress test
 
@@ -102,17 +102,18 @@ does not change, from the moment the first tram starts waiting.
 
 | Network, 8 seeds × 4 h | Faults injected | Safety violations | Closest spacing, front to front (gap between bodies) | All-red latches per session | Longest recovered latch | Vehicle-km per session | On-time |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| İzmir Konak | 1,820 | **0** | 39.22 m (7.02 m) | 3–13 (fault-free 0) | 67–169 s (fault-free: none) | 1,122–1,135 (fault-free 1,135) | 92.5–97.0% (98.1%) |
+| İzmir Konak | 1,820 | **0** | 39.07 m (6.87 m) | 16–27 (fault-free 0) | 119–175 s (fault-free: none) | 1,131 (fault-free 1,131) | 95.3–97.6% (98.2%) |
 | Nizhny Routes 2 + 21 | 1,837 | **0** | 25.55 m (10.55 m) | 15–24 (fault-free 8) | 73–155 s (fault-free 2 s) | 824–828 (fault-free 828) | 95.4–97.2% (97.2%) |
 
 Every latch recovered by itself, and no junction or points were blocked at the
-end of any session. The longest wait at a junction was 108–287 s on İzmir and
-53–140 s on Nizhny (fault-free 63 s and 51 s); the longest wait at points was
+end of any session. The longest wait at a junction was 84–175 s on İzmir and
+53–140 s on Nizhny (fault-free 32 s and 51 s); the longest wait at points was
 32–60 s, the lapse time of a phantom approach lock. The İzmir rows use the
-calibrated vehicle and geometry (`470c807`); the Nizhny rows are identical to
-v0.1.0 (`cddcca2`). On İzmir, 6 of the 8 faulted seeds wait at most 126 s at a
-junction, but seeds 4 and 7 wait 287 s once, which recovers by itself. The
-oracle does not record where; v0.1.0 had at most 134 s.
+calibrated vehicle on the OpenStreetMap track (`d0dfa5b`); the Nizhny rows are
+identical to v0.1.0 (`cddcca2`). On the schematic track İzmir had 3–13 latches
+per faulted session and waited up to 287 s at a junction; with the crossings at
+their OSM intersections it has 16–27 latches, each shorter (at most 175 s,
+v0.1.0 at most 134 s). The oracle does not record which crossing latched.
 
 Each fault type alone (3 seeds × 4 h per type and network):
 
@@ -120,18 +121,18 @@ Each fault type alone (3 seeds × 4 h per type and network):
 | --- | --- | --- |
 | Duplicate entry | no effect: identical to the fault-free run | no effect: identical to the fault-free run |
 | Wrong-tram clear | no effect: identical to the fault-free run | no effect: identical to the fault-free run |
-| Missing rear-clear | latches 26–46 (fault-free 0), longest 203–376 s; vehicle-km −2.3 to −3.5% | latches 44–57 (fault-free 8), longest 233–343 s; vehicle-km −1.2 to −3.6% |
-| Dropped detector | 0–1 latches, longest 24 s; no service effect | 1–4 more latches, longest 50 s; vehicle-km 0.0 to +0.5% |
+| Missing rear-clear | latches 48–52 (fault-free 0), longest 239–471 s; vehicle-km −0.1 to −1.1% | latches 44–57 (fault-free 8), longest 233–343 s; vehicle-km −1.2 to −3.6% |
+| Dropped detector | 6–10 latches, longest 74 s; no service effect | 1–4 more latches, longest 50 s; vehicle-km 0.0 to +0.5% |
 | Foreign switch request | not applicable | no service effect: each phantom approach lock lapses after 60 s |
 
 In all 45 sessions (about 9,900 faults over 172 faulted simulated hours plus
 two fault-free references) the oracle found **no safety violation**: no
 collision, overtaking, conflict-zone or crossing violation, exposed grant or
-points moved while locked. The closest spacing was 38.82 m front to front
-(missing rear-clear on İzmir), so the bodies of the two 32.2 m trams were still
-6.6 m apart. The 39.2 m limit is itself a front-to-front distance (a 32.2 m
-body plus a 7 m gap), and 38.82 m is within the oracle's 0.5 m tolerance of
-it; on Nizhny the closest was 24.07 m against 22 m. Duplicate entries and
+points moved while locked. The closest İzmir spacing was 39.07 m front to
+front, the same in the fault-free run, so the bodies of the two 32.2 m trams
+were 6.9 m apart. The 39.2 m limit is itself a front-to-front distance (a
+32.2 m body plus a 7 m gap), and 39.07 m is within the oracle's 0.5 m
+tolerance of it; on Nizhny the closest was 24.07 m against 22 m. Duplicate entries and
 wrong-tram clears are rejected by the core outright. A missing rear-clear
 latches all-red, as specified, and the crossing reopens once the clear is
 observed; in seed 1 on each network one such latch was still open when the
@@ -185,8 +186,9 @@ separation: the 30 m safety headway, the no-passing lock and signal protection
 stay active. The engine's older `collisionAvoidance=false` would also lower the
 safety headway to the physical minimum, so it is not used. Every run is
 checked by the safety oracle: **0 violations** in all 14 runs, closest spacing
-39.24 m front to front (39.2 m minimum for the 32.2 m İzmir tram). These runs
-use the calibrated vehicle (285 passengers) and geometry (`121af19`).
+39.08 m front to front (39.2 m minimum for the 32.2 m İzmir tram, 0.5 m
+tolerance). These runs use the calibrated vehicle (285 passengers) on the
+OpenStreetMap track (`0162be6`).
 
 Headways come from the exact departure times of every stop. Recovery time runs
 from the start of the disturbance to the moment after which, until the end of
@@ -200,25 +202,25 @@ Undisturbed, 17:40–19:25:
 
 | Regulation | Headway CV | Mean \|headway − planned\| | Longest gap | Busiest-stop wait | On-time |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| On | 0.000 | 0 s | 276 s | 430 s | 100% |
-| Terminal holding off | 0.071 | 43 s | 308 s | 390 s | 100% |
-| Interval restoration off | 0.000 | 0 s | 277 s | 432 s | 100% |
-| Off | 0.840 | 163 s | 725 s | 849 s | 85.7% |
+| On | 0.000 | 0 s | 277 s | 425 s | 100% |
+| Terminal holding off | 0.048 | 34 s | 302 s | 399 s | 100% |
+| Interval restoration off | 0.000 | 0 s | 277 s | 425 s | 100% |
+| Off | 0.791 | 154 s | 706 s | 819 s | 85.7% |
 
 Disturbed, compared with the undisturbed run of the same regulation:
 
 | Disturbance | Regulation | Recovery | Back on pattern | Longest gap | Shortest headway | Wait change | Left behind |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Hold 2 min | on | 23 min | 65 min | 392 s | 171 s | +13 s | 0 |
-| Hold 2 min | off | not within 105 min | not reached | 844 s | 6 s | +116 s | 0 |
-| Hold 5 min | on | 60 min | 73 min | 586 s | 112 s | +46 s | 0 |
-| Hold 5 min | off | not within 105 min | not reached | 1,081 s | 1 s | +428 s | 0 |
-| Hold 5 min | terminal holding off | not within 105 min | not reached | 544 s | 103 s | +185 s | 0 |
-| Hold 5 min | interval restoration off | 29 min | 54 min | 589 s | 27 s | +40 s | 0 |
-| Hold 10 min | on | 69 min | not reached | 914 s | 67 s | +205 s | 0 |
-| Hold 10 min | off | not within 105 min | not reached | 1,491 s | 3 s | +1,013 s | 0 |
-| 250-passenger surge | on | 48 min | 62 min | 364 s | 206 s | +198 s | +1 |
-| 250-passenger surge | off | not within 105 min | not reached | 844 s | 2 s | +547 s | +41 |
+| Hold 2 min | on | 23 min | 33 min | 392 s | 174 s | +8 s | 0 |
+| Hold 2 min | off | 94 min | not reached | 847 s | 13 s | +142 s | 0 |
+| Hold 5 min | on | 39 min | 70 min | 585 s | 107 s | +47 s | 0 |
+| Hold 5 min | off | not within 105 min | not reached | 1,081 s | 8 s | +453 s | 0 |
+| Hold 5 min | terminal holding off | not within 105 min | not reached | 538 s | 100 s | +205 s | 0 |
+| Hold 5 min | interval restoration off | 32 min | 64 min | 589 s | 27 s | +49 s | 0 |
+| Hold 10 min | on | 92 min | 92 min | 913 s | 64 s | +307 s | 0 |
+| Hold 10 min | off | not within 105 min | not reached | 1,478 s | 6 s | +1,045 s | 0 |
+| 250-passenger surge | on | 23 min | 34 min | 363 s | 205 s | +263 s | +1 |
+| 250-passenger surge | off | stays in band | not reached | 802 s | 6 s | +756 s | +42 |
 
 v0.1.0, with the 15 m, 110-passenger reference tram, recovered from the same
 holds in 48, 57 and 60 min and absorbed the surge without leaving the band; the
@@ -226,27 +228,30 @@ calibrated trams carry 285 passengers, so far fewer are left behind.
 
 - **Regulation keeps the line regular.** With regulation on, the undisturbed
   line runs exactly to the planned 4.6 min headway (CV 0.000). With it off, the
-  line bunches by itself (CV 0.84), trams leave stops as little as 9 s apart,
-  and the busiest-stop wait is 2.0 times longer.
-- **A hold is absorbed within about one cycle.** With regulation on, a 2, 5 or
-  10 min hold is back within the recovery band after 23, 60 and 69 min. The
-  2 and 5 min holds are back on the exact pattern after 65 and 73 min, about
-  one round trip; after the 10 min hold the line is within the band but not yet
-  on the exact pattern when the run ends. No passenger is left behind. With
-  regulation off, the line does not recover from any hold within 105 min, and
-  the gaps grow to 14, 18 and 25 min.
+  line bunches by itself (CV 0.79), trams leave stops as little as 17 s apart,
+  and the busiest-stop wait is 1.9 times longer.
+- **A hold is absorbed within one to two cycles.** With regulation on, a 2, 5
+  or 10 min hold is back within the recovery band after 23, 39 and 92 min, and
+  back on the exact pattern after 33, 70 and 92 min. No passenger is left
+  behind. With regulation off, the line does not recover from the 5 or 10 min
+  hold within 105 min, and the gaps grow to 14, 18 and 25 min; after the 2 min
+  hold it returns after 94 min, but only to the band of the unregulated line,
+  which is itself bunched.
 - **Terminal holding does the recovery; interval restoration slows it.** With
   terminal holding off, a 5 min hold never recovers. With interval restoration
-  off, it recovers in 29 min instead of 60 min, because restoration slows the
+  off, it recovers in 32 min instead of 39 min, because restoration slows the
   trams closing up behind the gap and spreads the delay over more of them; the
-  price is closer bunching on the way (shortest headway 27 s against 112 s).
-- **A passenger surge** costs waiting time (+198 s at the busiest stop) and
+  price is closer bunching on the way (shortest headway 27 s against 107 s).
+- **A passenger surge** costs waiting time (+263 s at the busiest stop) and
   leaves the band for a while: the longer dwells of a crowded stop (up to the
   45 s maximum) push the headways out, and regulation brings them back within
-  48 min. Only one passenger is left behind with regulation on, 41 with it off.
+  23 min. Only one passenger is left behind with regulation on, 42 with it off.
+  With regulation off the surge never leaves the band, because the band is
+  that of the already bunched unregulated line (CV 0.79 undisturbed, 0.84 with
+  the surge).
 - **On-time share is a weak metric here.** It counts trams more than 60 s late
   on their interval; on a bunched line only the platoon leaders count, so it
-  stays at 85.7% while the headway CV rises from 0.84 to 1.38 after a 10 min
+  stays at 85.7% while the headway CV rises from 0.79 to 1.38 after a 10 min
   hold. The headway CV and the gaps are the informative measures.
 
 ![Headway deviation after a 5-minute hold, regulation on and off](assets/results/fig5_disturbance_recovery.png)
@@ -254,16 +259,17 @@ calibrated trams carry 285 passengers, so far fewer are left behind.
 **Figure 5.** Mean absolute deviation of stop headways from the planned 4.6 min
 (10-min rolling) after one tram is held 5 min at Konak İskele, with regulation
 on and off; dotted lines are the undisturbed runs. With regulation on, the
-undisturbed line deviates by 0 s and the held line returns to it after about an
-hour; with regulation off, the undisturbed line is itself bunched and the hold
-makes it worse. Calibrated İzmir vehicle and geometry.
+undisturbed line deviates by 0 s and the held line returns to it after about
+70 min; with regulation off, the undisturbed line is itself bunched and the hold
+makes it worse. Calibrated İzmir vehicle on the OpenStreetMap track.
 
 ![Recovery time against hold length](assets/results/fig6_recovery_vs_size.png)
 
 **Figure 6.** Recovery time against the length of the hold, with regulation on
 (solid; dotted: back on the exact headway pattern) and off. Crosses at the
 horizon mark runs that did not recover within 105 min; with regulation off
-no hold recovers. Calibrated İzmir vehicle and geometry.
+only the 2 min hold recovers, to the band of the bunched unregulated line.
+Calibrated İzmir vehicle on the OpenStreetMap track.
 
 ### Braking
 
@@ -314,8 +320,9 @@ for service and emergency braking; filled markers empty, open markers full
 
 The İzmir model is calibrated against the operator's published traction energy
 per vehicle-km ([CALIBRATION.md](CALIBRATION.md)): it now runs the Hyundai
-Rotem vehicle (32.2 m, 285 passengers, 480 kW, 42.5 t empty, 29.3 kW
-auxiliary) on line geometry fitted to the official stop distances. The Nizhny
+Rotem vehicle (32.2 m, 285 passengers, 480 kW, 42.5 t empty, 30.7 kW
+auxiliary) on a track drawn from OpenStreetMap, with every leg fitted to the
+official stop distances. The Nizhny
 networks keep the reference 15 m vehicle; their results are unchanged from
 v0.1.0 (all 30 sweep rows identical).
 
@@ -329,30 +336,31 @@ over the same window).
 
 | Metric | v0.1.0 (reference vehicle) | Calibrated |
 | --- | ---: | ---: |
-| No storage, Wh/vkm | 1,349.3 | 2,763.2 |
-| Reactive flywheels, Wh/vkm | 1,052.5 | 2,379.0 |
-| Energy saving | 22.0% | 13.9% (13.6 ± 0.4%) |
-| Energy saving, kWh/vkm | 0.297 | 0.384 |
-| 15-min peak reduction | 22.6% | 14.9% (14.0 ± 0.7%) |
-| Instantaneous peak reduction | 12.4% | 17.7% (21.3 ± 3.0%, 17.7–25.1%) |
-| No-storage peak / 15-min peak, kW | 1,500.7 / 440.6 | 2,643.5 / 918.6 |
-| Full service day, no storage, Wh/vkm | not run | 3,037.0 (operator 3,040) |
+| No storage, Wh/vkm | 1,349.3 | 2,713.9 |
+| Reactive flywheels, Wh/vkm | 1,052.5 | 2,415.7 |
+| Energy saving | 22.0% | 11.0% (11.3 ± 0.2%) |
+| Energy saving, kWh/vkm | 0.297 | 0.298 |
+| 15-min peak reduction | 22.6% | 11.2% (11.7 ± 0.5%) |
+| Instantaneous peak reduction | 12.4% | 21.4% (18.4 ± 4.3%, 14.5–22.7%) |
+| No-storage peak / 15-min peak, kW | 1,500.7 / 440.6 | 2,788.1 / 894.4 |
+| Full service day, no storage, Wh/vkm | not run | 3,038.0 (operator 3,040) |
 
 - **Energy per vehicle-km doubles.** The calibrated tram is 1.55 times as heavy
-  empty and its auxiliary load is 6.5 times larger. The full service day
-  (06:00–00:20, no storage) now gives 3,037 Wh/vkm against the operator's
+  empty and its auxiliary load is 6.8 times larger. The full service day
+  (06:00–00:20, no storage) now gives 3,038 Wh/vkm against the operator's
   3,040 (non-summer mean, Oct 2024–Sep 2026); the morning-peak hour is lower
-  (2,763) because the line runs at its shortest headway, with the most direct
+  (2,714) because the line runs at its shortest headway, with the most direct
   reuse of braking energy between trams.
-- **The relative saving falls, the absolute saving rises.** The auxiliary load
-  is drawn all the time and storage cannot reduce it, so it dilutes the
-  percentage: 22.0% becomes 13.9%. Per vehicle-km the flywheels save more than
-  before (0.384 against 0.297 kWh/vkm), because heavier trams brake with more
-  energy.
-- **The instantaneous peak reduction rises** from 12.4% to 17.7%, and to 21.3%
+- **The relative saving halves, the absolute saving stays.** The auxiliary
+  load is drawn all the time and storage cannot reduce it, so it dilutes the
+  percentage: 22.0% becomes 11.0%. Per vehicle-km the flywheels save about
+  what they saved before (0.298 against 0.297 kWh/vkm). On the schematic
+  track, without the real curves, the same calibrated vehicle saved 0.384
+  kWh/vkm (13.9%).
+- **The instantaneous peak reduction rises** from 12.4% to 21.4%, and to 18.4%
   on average over four phasings. It is the least robust number in this table.
-- Over the full service day the reactive flywheels save 13.2% (2,635.1
-  Wh/vkm), with 15.1% instantaneous and 14.9% 15-min peak reduction.
+- Over the full service day the reactive flywheels save 11.0% (2,704.5
+  Wh/vkm), with 26.9% instantaneous and 12.3% 15-min peak reduction.
 
 ### Baseline
 
@@ -362,9 +370,9 @@ v0.1.0 exactly.
 
 | Network, fleet | Strategy | Grid Wh/vkm | Energy saving | Peak kW | Peak reduction | 15-min peak kW | 15-min peak reduction | On-time | Interventions |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| İzmir Konak, 14 | none | 2763.2 | — | 2643.5 | — | 918.6 | — | 92.9% | 0 |
-| İzmir Konak, 14 | reactive | 2379.0 | 13.9% | 2175.9 | 17.7% | 781.8 | 14.9% | 92.9% | 0 |
-| İzmir Konak, 14 | predictive | 2377.8 | 13.9% | 2092.0 | 20.9% | 781.0 | 15.0% | 92.9% | 182 |
+| İzmir Konak, 14 | none | 2713.9 | — | 2788.1 | — | 894.4 | — | 92.9% | 0 |
+| İzmir Konak, 14 | reactive | 2415.7 | 11.0% | 2191.7 | 21.4% | 794.2 | 11.2% | 92.9% | 0 |
+| İzmir Konak, 14 | predictive | 2415.1 | 11.0% | 2191.7 | 21.4% | 793.7 | 11.3% | 92.9% | 146 |
 | Nizhny Route 2, 10 | none | 1353.2 | — | 1487.2 | — | 367.5 | — | 91.2% | 0 |
 | Nizhny Route 2, 10 | reactive | 1029.9 | 23.9% | 949.3 | 36.2% | 277.7 | 24.5% | 91.2% | 0 |
 | Nizhny Route 2, 10 | predictive | 1029.9 | 23.9% | 949.3 | 36.2% | 277.7 | 24.5% | 91.2% | 0 |
@@ -379,9 +387,9 @@ interval inside the window, from the core's per-step grid-energy integral
 for billed demand. On-time is the time mean of the share of in-service trams within ±60 s of
 their interval (`onTimePercent`), sampled every 60 s without disturbing the run.
 On Nizhny the predictive rows are identical to the reactive ones: its traction
-guidance never intervenes there. On the calibrated İzmir line it intervenes 182
-times in the hour and differs from reactive only in the instantaneous peak, by
-less than the spread between fleet phasings (see
+guidance never intervenes there. On the calibrated İzmir line it intervenes 146
+times in the hour; in this phasing its instantaneous peak equals reactive, and
+elsewhere it differs by less than the spread between fleet phasings (see
 [Predictive against reactive](#sensitivity)).
 
 ### Sensitivity
@@ -390,60 +398,60 @@ One factor at a time around the baseline, plus fleet phasings for the İzmir
 storage sizes; 34 distinct cases × 3 strategies.
 
 - **Time of day** (06:00, 08:00, 12:00, 17:00, 21:00). Reactive energy saving
-  ranges from 8.3% to 13.9% on İzmir, 23.8% to 24.3% on Nizhny Route 2 and
+  ranges from 8.1% to 11.6% on İzmir, 23.8% to 24.3% on Nizhny Route 2 and
   21.5% to 23.1% on Nizhny 2+21, while its peak reduction ranges more widely:
-  13.2% to 21.4%, 17.4% to 36.2% and 8.7% to 30.5%. On İzmir the saving is
-  lowest early and late (10.0% at 06:00, 8.3% at 21:00), when fewer trams
+  11.5% to 22.1%, 17.4% to 36.2% and 8.7% to 30.5%. On İzmir the saving is
+  lowest early and late (9.0% at 06:00, 8.1% at 21:00), when fewer trams
   run, each vehicle-km carries more auxiliary energy and there is less braking
   energy per hour to store.
-- **Fleet size** (İzmir, 8–16 trams). Reactive saving is 14.7%, 12.9%, 13.1%,
-  13.9% and 13.1% with 8, 10, 12, 14 and 16 trams, with no clear trend once
-  more than 8 trams run; peak reduction varies non-monotonically between 14.8%
-  and 25.8%. From 14 trams on the terminal headway stays at 4.6 min: the
+- **Fleet size** (İzmir, 8–16 trams). Reactive saving is 11.5%, 12.0%, 11.9%,
+  11.0% and 10.2% with 8, 10, 12, 14 and 16 trams, falling slightly once more
+  than 12 trams run; peak reduction varies non-monotonically between 12.1%
+  and 26.2%. From 14 trams on the terminal headway stays at 4.6 min: the
   timetable, not the fleet, sets it.
 - **Storage size** (İzmir, 0, 0.5, 1.0, 1.5 × the configured banks, each over
-  four fleet phasings). Reactive saving rises from 0% to 11.0 ± 0.4%,
-  13.6 ± 0.4% and 13.9 ± 0.4%, with strongly diminishing returns beyond the
-  configured size. The instantaneous peak reduction is 15.0 ± 1.6%,
-  21.3 ± 3.0% and 19.8 ± 4.3%: the 1.0× and 1.5× values overlap within the
-  phasing spread, and in the baseline phasing both are exactly 17.7%. The
+  four fleet phasings). Reactive saving rises from 0% to 9.9 ± 0.1%,
+  11.3 ± 0.2% and 11.5 ± 0.2%, with strongly diminishing returns beyond the
+  configured size. The instantaneous peak reduction is 17.7 ± 2.2%,
+  18.4 ± 4.3% and 19.3 ± 5.8%: the three values overlap within the phasing
+  spread, and in the baseline phasing 1.0× and 1.5× are both exactly 21.4%. The
   reactive rule only discharges above a fixed per-section grid setpoint (24%
   of substation rating, at most 420 kW), so beyond the configured size the peak
   is set by the dispatch rule, not by the stored energy.
 - **Efficiency** (İzmir, η scale 0.9, 0.95, 1.0 of the nominal 0.95 per
-  direction, i.e. η = 0.855, 0.9025, 0.95). Reactive saving is 11.5%, 12.7% and
-  13.9%; the peak reduction does not change (17.7%).
+  direction, i.e. η = 0.855, 0.9025, 0.95). Reactive saving is 9.0%, 10.0% and
+  11.0%; the peak reduction is 19.8%, 21.4% and 21.4%.
 - **15-min rolling-average peak.** Averaged over 15 minutes, the reactive
   peak reduction follows the energy saving rather than the single-step peak:
-  8.3–15.6% across time of day and fleet size on İzmir, 17.2–24.8% on the
-  Nizhny networks, and 11.5 ± 0.4%, 14.0 ± 0.7% and 14.4 ± 0.6% at 0.5×, 1.0×
+  8.0–13.3% across time of day and fleet size on İzmir, 17.2–24.8% on the
+  Nizhny networks, and 10.2 ± 0.2%, 11.7 ± 0.5% and 11.8 ± 0.6% at 0.5×, 1.0×
   and 1.5× İzmir storage. Over 15 minutes the flywheels lower grid draw by
   reusing braking energy, and a bank of 0.5 kWh modules is far too small to
   shift demand between intervals.
 - **Fleet phasing.** Starting the same fleet 5–15 min earlier, with the
-  measured window fixed at 08:10–09:10, changes the no-storage İzmir peak from
-  2,643 to 2,988 kW (13%) while Wh/vkm moves by at most 1.3%. Energy saving
-  and the 15-min peak reduction vary by under ±1 point between phasings; the
-  instantaneous peak reduction varies by ±3 to ±4 points.
+  measured window fixed at 08:10–09:10, moves the no-storage İzmir peak
+  between 2,474 and 3,275 kW (−11% to +17% against the baseline 2,788 kW)
+  while Wh/vkm moves by −0.7% to +1.7%. Energy saving and the 15-min peak
+  reduction vary by under ±1 point between phasings; the instantaneous peak
+  reduction has an SD of 2 to 6 points.
 - **Predictive against reactive.** The predictive strategy is the reactive
   flywheel logic plus one traction-guidance rule: when a section draws more
   than its grid setpoint, accelerating trams are limited. On Nizhny the
   flywheels hold each section at that setpoint and the rule never acts. On the
   calibrated İzmir line the trams draw more, and with storage installed it
-  acts 5 to 507 times per hour. Its energy saving and 15-min peak reduction
-  stay within 0.13 and 0.21 points of reactive in every case. Its instantaneous peak
-  reduction at the configured size is 23.1 ± 3.0% against 21.3 ± 3.0% for
-  reactive over the four phasings, and it is lower than reactive in one of
-  them (20.5% against 21.2%): the difference is within the phasing spread. With
-  no storage it acts 879 times, cuts the instantaneous peak by 14.3% and grid
-  energy by 1.3%, but the 15-min peak only by 1.1%, and the on-time share falls
-  from 92.9% to 90.8%. The predictive strategy therefore provides no clear
-  benefit over reactive flywheels.
+  acts 7 to 476 times per hour. Its energy saving and 15-min peak reduction
+  stay within 0.19 and 0.48 points of reactive in every case. Its instantaneous
+  peak reduction at the configured size is 17.2 ± 4.3% against 18.4 ± 4.3% for
+  reactive over the four phasings: equal in one phasing and lower in the other
+  three, within the phasing spread. With no storage it acts 1,032 times, cuts
+  the instantaneous peak by 12.2% but grid energy only by 0.2% and the 15-min
+  peak by 0.1%; the on-time share is unchanged (92.9%). The predictive strategy
+  therefore provides no clear benefit over reactive flywheels.
 - **Service.** Reactive storage does not change any service metric:
   trajectories, vehicle-km, on-time share and waits are identical to the
   no-storage run in every case. The predictive guidance changes the İzmir
-  trajectories slightly (vehicle-km within 0.1%, on-time share within
-  1.3 points with storage).
+  trajectories slightly (vehicle-km within 0.02%, on-time share unchanged,
+  busiest-stop wait within 2.1 s, with storage).
 
 ### Sanity checks
 
@@ -452,11 +460,11 @@ item. Regenerate with `npm run benchmark:sanity`.
 
 | Check | Result | Detail |
 | --- | --- | --- |
-| 1. Energy balance: grid + accepted regen = vehicle demand + flywheel losses + ΔE | pass | Residual ≤ 1.4·10⁻¹¹ kWh (≤ 1.3·10⁻¹² %) for all three strategies |
-| 2. Timestep 50 ms → 25 ms | **fail** (peak only) | Wh/vkm ≤ 0.02%, 15-min peak ≤ 0.11%, but peak +1.5% (no storage 2643.5 → 2682.3 kW), −0.8% (reactive) and +3.7% (predictive); saving 13.9% → 13.9%, peak reduction 17.7% → 19.5% (reactive) |
-| 3a. Warm-up 10 → 20 min (window moves to 08:20–09:20) | **fail** | Wh/vkm +1.1 to +1.9%; no-storage and reactive peak and every 15-min peak unchanged; saving 13.9% → 14.6% |
-| 3b. Warm-up 10 → 20 min, same 08:10–09:10 window | **fail** | Wh/vkm −0.7 to +0.3% (within target), but peak +13.0% (no storage 2643.5 → 2988.0 kW), +2.9% (reactive), +4.7% (predictive); peak reduction 17.7% → 25.1% (reactive) |
-| 3b. Same comparison, 15-min peak | **fail** (narrowly) | 15-min peak −0.75% (no storage 918.6 → 911.7 kW), +1.2% (reactive 781.8 → 791.0 kW); 15-min peak reduction 14.9% → 13.2% |
+| 1. Energy balance: grid + accepted regen = vehicle demand + flywheel losses + ΔE | pass | Residual ≤ 2.2·10⁻¹¹ kWh (≤ 2.0·10⁻¹² %) for all three strategies |
+| 2. Timestep 50 ms → 25 ms | **fail** (peak only) | Wh/vkm ≤ 0.05%, 15-min peak ≤ 0.08%, but peak −1.5% (no storage 2788.1 → 2747.0 kW); reactive and predictive peak unchanged; saving 11.0% → 10.9%, peak reduction 21.4% → 20.2% (reactive) |
+| 3a. Warm-up 10 → 20 min (window moves to 08:20–09:20) | pass | Wh/vkm +0.6 to +0.9%; every peak and 15-min peak unchanged; saving 11.0% → 11.2% |
+| 3b. Warm-up 10 → 20 min, same 08:10–09:10 window | **fail** | Wh/vkm +1.1 to +1.7%; peak −9.4% (no storage 2788.1 → 2525.0 kW), −1.9% (reactive), −0.8% (predictive); saving 11.0% → 11.5%, peak reduction 21.4% → 14.8% (reactive) |
+| 3b. Same comparison, 15-min peak | **fail** (narrowly) | 15-min peak +1.05% (no storage 894.4 → 903.9 kW), +0.6% (reactive 794.2 → 799.0 kW); 15-min peak reduction 11.2% → 11.6% |
 
 What these mean:
 
@@ -464,19 +472,21 @@ What these mean:
    energy is lost or created between the vehicle, section and flywheel
    counters. It does not validate the physical model.
 2. The 50 ms step is converged for energy and the 15-min peak. The
-   instantaneous peak moves by up to 3.7% at 25 ms (1.0–1.2% in v0.1.0): as a
+   instantaneous peak moves by up to 1.5% at 25 ms (1.0–1.2% in v0.1.0): as a
    single-step maximum it depends on exactly when trams accelerate together,
    and the calibrated trams draw up to 480 kW each instead of 240 kW.
-3. Energy per vehicle-km is robust to the warm-up: in 3a the extra 1–2% comes
-   from measuring a later hour, and with the window held fixed (3b) the change
-   is under 1%. The **instantaneous peak is not**: starting the fleet 10
-   minutes earlier changes how trams are phased when they accelerate together.
-   In this one comparison the no-storage peak moved by 13% and the reactive
-   peak reduction by 7.4 points. This is why the storage sweep is repeated over
-   four phasings and the peak reduction is quoted as mean ± SD (21.3 ± 3.0% at
+3. Energy per vehicle-km moves by 1–2% with the warm-up. With the window held
+   fixed (3b) it rises by 1.1–1.7%, above the 1% target (0.3–0.7% on the
+   schematic track), so a 60 min İzmir result carries about that much
+   start-up uncertainty; the relative saving moves by 0.5 points. The
+   **instantaneous peak is far less robust**: starting the fleet 10 minutes
+   earlier changes how trams are phased when they accelerate together. In this
+   one comparison the no-storage peak moved by 9.4% and the reactive peak
+   reduction by 6.6 points. This is why the storage sweep is repeated over
+   four phasings and the peak reduction is quoted as mean ± SD (18.4 ± 4.3% at
    the configured size): differences of a few points between strategies or
    cases are not significant. The 15-min peak moves by about 1% and its
-   reduction by 1.7 points, so it is the more robust peak metric.
+   reduction by 0.4 points, so it is the more robust peak metric.
 
 Grid energy per vehicle-km against published values. The operator figure is
 İzmir Metro A.Ş.'s monthly traction energy per vehicle-km for the Konak line,
@@ -488,10 +498,10 @@ validation.
 
 | Network | Case | Simulated Wh/vkm | Published reference |
 | --- | --- | ---: | --- |
-| İzmir Konak | full service day, none | 3037.0 | 3040 (operator, non-summer mean) |
-| İzmir Konak | 08:10–09:10, none | 2763.2 | — |
-| İzmir Konak | 08:10–09:10, reactive | 2379.0 | — (no storage installed) |
-| İzmir Konak | 08:10–09:10, predictive | 2377.8 | — (no storage installed) |
+| İzmir Konak | full service day, none | 3038.0 | 3040 (operator, non-summer mean) |
+| İzmir Konak | 08:10–09:10, none | 2713.9 | — |
+| İzmir Konak | 08:10–09:10, reactive | 2415.7 | — (no storage installed) |
+| İzmir Konak | 08:10–09:10, predictive | 2415.1 | — (no storage installed) |
 
 ### Energy figures
 
@@ -527,9 +537,9 @@ instantaneous peak reduction on İzmir against flywheel storage size, as a
 multiple of the configured banks (power and energy scaled together). Markers
 are the mean over four fleet phasings, error bars their range. Energy saving
 and the 15-min peak reduction rise together and level off above the
-configured size (13.6% and 14.0% at 1×, 13.9% and 14.4% at 1.5×). The
+configured size (11.3% and 11.7% at 1×, 11.5% and 11.8% at 1.5×). The
 instantaneous peak reduction scatters by several points between phasings and
-does not grow beyond 1×: the fixed per-section discharge setpoint, not the
+does not clearly grow beyond 1×: the fixed per-section discharge setpoint, not the
 stored energy, limits how far short demand spikes are shaved.²
 
 ² The rule-based predictive variant is within the phasing spread of reactive
@@ -571,6 +581,12 @@ Automation and safety:
   traversal speed and the keep-clear distances are design assumptions, and
   several configured crossing zones (90–270 m) are much longer than a real
   road crossing.
+- **Three of about 22 signalised İzmir crossings.** The model keeps the three
+  signalised crossings of the original schematic, now at their OpenStreetMap
+  intersections; OpenStreetMap shows about 22 of the line's 42 road crossings
+  with a traffic signal nearby
+  ([CALIBRATION.md](CALIBRATION.md#line-geometry)). Crossing delays and
+  latches on İzmir are therefore understated.
 - **Narrow disturbance scope.** One network (İzmir), one timetable window (the
   evening peak), one stop and one fleet size. The regulation-off reference is
   itself unstable, and the on-time share does not reflect bunching.
@@ -586,11 +602,11 @@ Energy:
   are fitted to the operator's mean traction energy per vehicle-km, so the
   model reproduces that mean by construction; it is not an independent
   validation. One energy figure cannot separate mass from auxiliary power:
-  any empty mass from 35 to 50 t fits with 35.4 to 23.0 kW, and the observed
-  monthly range (2.39–3.88 kWh/km) allows 7–54 kW
+  any empty mass from 35 to 50 t fits with 36.4 to 24.8 kW, and the observed
+  monthly range (2.39–3.88 kWh/km) allows 9–54 kW
   ([CALIBRATION.md](CALIBRATION.md#fit)). The track is level (no gradient
   data), the auxiliary load is constant (no seasonal heating or cooling; summer
-  would need about 26 kW more), and the operator figure may include depot and
+  would need about 25 kW more), and the operator figure may include depot and
   substation consumption that the model does not. The Nizhny networks keep the
   uncalibrated reference vehicle, and five İzmir substation positions and the
   Nizhny feeder boundaries are reconstructed
@@ -612,8 +628,8 @@ Energy:
   threshold (a floating-point tie), and a cap undid the raised threshold for
   depleted flywheels.
 - **Peaks depend on fleet phasing.** The instantaneous peak (highest 50 ms
-  grid power) moves by 13% when only the warm-up changes (sanity check 3b) and
-  by up to 3.7% when only the timestep is halved (check 2). Four phasings are a
+  grid power) moves by 9.4% when only the warm-up changes (sanity check 3b) and
+  by up to 1.5% when only the timestep is halved (check 2). Four phasings are a
   small sample: the ± values are their spread, not a confidence interval. The
   15-min peak is much less sensitive (about 1%), so it is the peak metric to
   quote.
@@ -634,22 +650,23 @@ sollama, hemzemin geçit veya kilitli makas ihlali saptamamıştır. İlk deneme
 kaçırılan giriş algılaması ve yabancı makas talebinin yol açtığı güvenli fakat
 kendiliğinden çözülmeyen kilitlenmeler giderilmiş; düzeltilmiş mantıkla hiçbir
 oturum operatör müdahalesi gerektirmemiştir. İzmir'de bir tramvay 2–10 dakika
-bekletildiğinde, aralık düzenlemesi açıkken hat 23–69 dakikada toparlanma
-bandına dönmüş; 2 ve 5 dakikalık bekletmeden sonra 65 ve 73 dakikada planlanan
-sefer düzenine tam olarak oturmuştur. Düzenleme kapalıyken hat hiçbir
-bekletmeden 105 dakika içinde toparlanamamış, seferler arasındaki boşluk 14,
-18 ve 25 dakikaya çıkmıştır; bekletme olmadan da hat kendiliğinden yığılmakta
-ve en yoğun duraktaki bekleme süresi 2,0 katına çıkmaktadır. Toparlanmayı
+bekletildiğinde, aralık düzenlemesi açıkken hat 23–92 dakikada toparlanma
+bandına dönmüş; 2, 5 ve 10 dakikalık bekletmeden sonra 33, 70 ve 92 dakikada
+planlanan sefer düzenine tam olarak oturmuştur. Düzenleme kapalıyken hat 5 ve
+10 dakikalık bekletmeden 105 dakika içinde toparlanamamış, seferler arasındaki
+boşluk 14, 18 ve 25 dakikaya çıkmıştır; bekletme olmadan da hat kendiliğinden
+yığılmakta ve en yoğun duraktaki bekleme süresi 1,9 katına çıkmaktadır. Toparlanmayı
 terminal bekletmesi sağlamaktadır: yol boyunca aralık düzeltmesi
-kapatıldığında 5 dakikalık bekletmeden sonra hat 60 yerine 29 dakikada
-toparlanmış, ancak en kısa sefer aralığı 112 saniyeden 27 saniyeye düşmüştür. Acil frenleme 2,4 m/s² sınırını aşmamış,
+kapatıldığında 5 dakikalık bekletmeden sonra hat 39 yerine 32 dakikada
+toparlanmış, ancak en kısa sefer aralığı 107 saniyeden 27 saniyeye düşmüştür. Acil frenleme 2,4 m/s² sınırını aşmamış,
 40 km/sa hızdan durma mesafesi 28 m bulunmuştur. Enerji tarafında İzmir
 modelinin araç kütlesi ve yardımcı gücü, İzmir Metro A.Ş.'nin açık verisindeki
 araç-km başına çekiş enerjisine (yaz dışı ortalama 3,04 kWh/km) göre kalibre
-edilmiştir. Kalibre edilmiş modelde reaktif volan depolama, araç-km başına
-şebeke enerjisini İzmir'de %13,9 (0,38 kWh/araç-km), Nijniy hatlarında
-%23,1–23,9, İzmir'de 15 dakikalık ortalama tepe talebi %14,9 azaltmıştır.
-Anlık tepe güç azaltımı dört farklı filo fazlamasında %21,3 ± 3,0'dır; bu değer
+edilmiş, hat geometrisi OpenStreetMap verisinden her iki yön için ayrı ayrı
+çizilmiştir. Kalibre edilmiş modelde reaktif volan depolama, araç-km başına
+şebeke enerjisini İzmir'de %11,0 (0,30 kWh/araç-km), Nijniy hatlarında
+%23,1–23,9, İzmir'de 15 dakikalık ortalama tepe talebi %11,2 azaltmıştır.
+Anlık tepe güç azaltımı dört farklı filo fazlamasında %18,4 ± 4,3'tür; bu değer
 tramvayların fazlamasına güçlü biçimde bağlıdır ve yapılandırılmış kapasitenin
 üzerinde depolama arttıkça artmamaktadır. Hız profillerinin (ATO), aralık düzenleme parametrelerinin ve volan dağıtımının enerji, tepe güç ve
 dakiklik için tek bir NSGA-II/III problemi olarak birlikte eniyilenmesi ve
