@@ -89,14 +89,14 @@ Each network's default fleet, service from 08:00, a 10-minute warm-up and a
 
 | Scenario and controller | Grid-energy saving | Peak-power reduction | Flywheel charge, start → end | Notes |
 | --- | ---: | ---: | ---: | --- |
-| İzmir, 14 trams, reactive | 13.9% | 17.7% | 5.8 → 6.4 kWh | Flywheel only, no traction guidance |
-| İzmir, 14 trams, predictive | 13.9% | 20.9% | 5.7 → 6.5 kWh | 182 interventions |
+| İzmir, 14 trams, reactive | 11.0% | 21.4% | 6.2 → 6.8 kWh | Flywheel only, no traction guidance |
+| İzmir, 14 trams, predictive | 11.0% | 21.4% | 6.1 → 6.7 kWh | 146 interventions |
 | Nizhny 2+21, 10 trams, reactive | 23.1% | 8.7% | 15.2 → 16.3 kWh | Flywheel only, no traction guidance |
 | Nizhny 2+21, 10 trams, predictive | 23.1% | 8.7% | 15.2 → 16.3 kWh | 0 interventions |
 | Nizhny Route 2, 10 trams, reactive | 23.9% | 36.2% | 15.4 → 15.5 kWh | Flywheel only, no traction guidance |
 | Nizhny Route 2, 10 trams, predictive | 23.9% | 36.2% | 15.4 → 15.5 kWh | 0 interventions |
 
-İzmir runs the calibrated Hyundai Rotem vehicle and fitted geometry
+İzmir runs the calibrated Hyundai Rotem vehicle on the OpenStreetMap track
 ([CALIBRATION.md](CALIBRATION.md)); in v0.1.0, with the reference vehicle, the
 İzmir rows were 22.0% and 12.4%. The Nizhny rows are unchanged. These are
 simulator outputs, not measured savings for either real operator.
