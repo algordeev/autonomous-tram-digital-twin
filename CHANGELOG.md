@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format is based on
 Keep a Changelog; release labels use semantic version numbers.
 
-## Unreleased
+## 0.2.0 - 2026-12-06
 
 ### Added
 
