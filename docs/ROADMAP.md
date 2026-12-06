@@ -17,15 +17,21 @@ This roadmap follows the TÜBİTAK 2209-A project plan. Results so far are in
 - **Energy sensitivity study.** Reactive and predictive wayside flywheels
   against no storage, by time of day, fleet size, storage size and flywheel
   efficiency, with sanity checks.
+- **İzmir calibration** ([CALIBRATION.md](CALIBRATION.md)). The model is
+  calibrated against the operator's monthly traction energy per km (3.04 kWh/km
+  non-summer target). It runs the Hyundai Rotem vehicle, with empty mass and
+  auxiliary power as the only fitted parameters, on the OpenStreetMap track
+  alignment. Energy saving and peak reductions are reported as mean ± SD over
+  four fleet phasings ([RESULTS.md](RESULTS.md)).
 
 ## Planned stages
 
-### (a) Calibration
+### (a) Calibration: remaining items
 
-- Obtain İzmir vehicle and energy data (vehicle parameters, gradients,
-  traction and auxiliary consumption) and calibrate the model against them;
-- report energy and peak results with uncertainty ranges instead of single
-  values.
+- Gradients: no official longitudinal profile of the Konak line was found, so
+  the line is level in the model;
+- uncertainty ranges that cover the input data and the fitted parameters,
+  not only fleet phasing.
 
 ### (b) Joint multi-objective optimisation (NSGA-II/III)
 
@@ -54,6 +60,24 @@ This roadmap follows the TÜBİTAK 2209-A project plan. Results so far are in
 
 - Emergency braking of a full tram on a downgrade, where the level-track case
   already uses 96% of the available brake force.
+
+### (f) All signalised crossings on the İzmir line
+
+The İzmir model has three signalised road crossings. OpenStreetMap shows
+traffic signals near about 22 of the 42 places where roads cross the track
+(see [CALIBRATION.md](CALIBRATION.md#line-geometry)).
+
+- Take every crossing from the OSM snapshot already in
+  [data/izmir/osm-2026-12-06](../data/izmir/osm-2026-12-06/), and check each
+  signal's position.
+- Find a source for the signal timings (cycle, green time, tram priority).
+  If none is public, use a clearly labelled assumption and test how much the
+  results depend on it.
+- Refit the two free parameters (empty mass, auxiliary power) to the
+  3.04 kWh/km target, then rerun the commercial-speed check, the energy sweeps
+  and the safety runs.
+- Report how energy per km, peaks and commercial speed shift from the
+  three-crossing model.
 
 ## Explicitly out of scope for now
 

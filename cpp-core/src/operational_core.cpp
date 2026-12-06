@@ -90,18 +90,39 @@ static double clampd(double x, double lo, double hi) {
 // (regenerative) braking: up to their force limit and power rating, fading out
 // at low speed. Friction brakes supply the remainder, so the total braking
 // force, and with it stopping performance, does not depend on this split.
-static double electric_brake_force(double brake, double speed) {
+static double electric_brake_force(double brake, double speed,
+                                   double force_limit, double power_limit) {
   if (!(brake > 0))
     return 0;
   const double fade = clampd(
       (speed - tram::kElectricBrakeZeroSpeedMps) /
           (tram::kElectricBrakeFullSpeedMps - tram::kElectricBrakeZeroSpeedMps),
       0, 1);
-  double limit = tram::kMotorPowerLimitW / (speed > 1 ? speed : 1);
-  if (limit > tram::kMotorForceLimitN)
-    limit = tram::kMotorForceLimitN;
+  double limit = power_limit / (speed > 1 ? speed : 1);
+  if (limit > force_limit)
+    limit = force_limit;
   limit *= fade;
   return brake < limit ? brake : limit;
+}
+// Vehicle used by the motion authority. Defaults are the reference study
+// vehicle; tram_core_vehicle_configure replaces it per network. Running
+// resistance keeps the reference form 1100 N per 27.5 t plus B*v + C*v^2.
+struct VehicleProfile {
+  double empty_mass, passenger_mass, max_passengers, max_traction_force,
+      max_traction_power, max_brake_force, track_brake_force, drivetrain,
+      regen_efficiency, receptivity, auxiliary_power;
+};
+static constexpr VehicleProfile kReferenceVehicle{
+    27500, 75, 110, tram::kMotorForceLimitN, tram::kMotorPowerLimitW, 52000,
+    tram::kTrackBrakeForceN, .88, .86, .82, 4500};
+static VehicleProfile vehicle = kReferenceVehicle;
+static double vehicle_mass(double passenger_count) {
+  return vehicle.empty_mass +
+         clampd(passenger_count, 0, vehicle.max_passengers) *
+             vehicle.passenger_mass;
+}
+static double running_resistance(double mass, double speed) {
+  return 1100 * (mass / 27500) + 32 * speed + 2.1 * speed * speed;
 }
 static double wrap(double x, double length) {
   while (x >= length)
@@ -949,10 +970,9 @@ double tram_core_predictive_eco_target(int i, int enabled, double speed,
   if (!enabled || distance_to_constraint < 0 || distance_to_constraint > 1000 ||
       speed < .25 || schedule_margin <= .01)
     return authority_target;
-  const double mass = 27500 + clampd(passenger_count, 0, 110) * 75,
+  const double mass = vehicle_mass(passenger_count),
                slope = clampd(grade, -.12, .12);
-  const double resistance =
-      1100 * (mass / 27500) + 32 * speed + 2.1 * speed * speed;
+  const double resistance = running_resistance(mass, speed);
   const double constraint = constraint_speed > 0 ? constraint_speed : 0;
   const double service_deceleration = tram::kApproachDecelerationMps2,
                speed_delta = speed * speed - constraint * constraint;
@@ -1005,6 +1025,31 @@ double tram_core_predictive_eco_target(int i, int enabled, double speed,
   }
   return authority_target;
 }
+int tram_core_vehicle_configure(double empty_mass, double passenger_mass,
+                                double max_passengers,
+                                double max_traction_force,
+                                double max_traction_power,
+                                double max_brake_force,
+                                double track_brake_force, double drivetrain,
+                                double regen_efficiency, double receptivity,
+                                double auxiliary_power) {
+  const bool valid = empty_mass > 0 && passenger_mass >= 0 &&
+                     max_passengers >= 0 && max_traction_force > 0 &&
+                     max_traction_power > 0 && max_brake_force > 0 &&
+                     track_brake_force >= 0 && drivetrain > 0 &&
+                     drivetrain <= 1 && regen_efficiency >= 0 &&
+                     regen_efficiency <= 1 && receptivity >= 0 &&
+                     receptivity <= 1 && auxiliary_power >= 0;
+  if (!valid)
+    return 0;
+  vehicle = VehicleProfile{empty_mass,         passenger_mass,
+                           max_passengers,     max_traction_force,
+                           max_traction_power, max_brake_force,
+                           track_brake_force,  drivetrain,
+                           regen_efficiency,   receptivity,
+                           auxiliary_power};
+  return 1;
+}
 int tram_core_authority_step(int i, double target_speed, int emergency,
                              double grade, double passenger_count, double dt) {
   if (i < 0 || i >= authority_count || !(dt > 0) || dt > 1)
@@ -1012,17 +1057,18 @@ int tram_core_authority_step(int i, double target_speed, int emergency,
   AuthorityVehicle &v = authority[i];
   if (!v.initialized)
     return 0;
-  const double empty_mass = 27500, passenger_mass = 75,
-               mass = empty_mass +
-                      clampd(passenger_count, 0, 110) * passenger_mass,
-               max_traction = tram::kMotorForceLimitN, max_brake = 52000,
-               max_power = tram::kMotorPowerLimitW,
+  const double mass = vehicle_mass(passenger_count),
+               max_traction = vehicle.max_traction_force,
+               max_brake = vehicle.max_brake_force,
+               max_power = vehicle.max_traction_power,
                max_acceleration = tram::kMaximumAccelerationMps2,
                service_deceleration = tram::kServiceDecelerationMps2,
                emergency_deceleration = tram::kEmergencyDecelerationMps2,
                max_jerk = tram::kMaximumJerkMps3;
-  const double drivetrain = .88, regen_efficiency = .86, receptivity = .82,
-               auxiliary_power = 4500;
+  const double drivetrain = vehicle.drivetrain,
+               regen_efficiency = vehicle.regen_efficiency,
+               receptivity = vehicle.receptivity,
+               auxiliary_power = vehicle.auxiliary_power;
   const double speed = v.speed > 0 ? v.speed : 0,
                target = target_speed > 0 ? target_speed : 0,
                error = target - speed;
@@ -1039,8 +1085,7 @@ int tram_core_authority_step(int i, double target_speed, int emergency,
   const double jerk =
                    (emergency_brake ? tram::kEmergencyJerkMps3 : max_jerk) * dt,
                requested = clampd(desired, current - jerk, current + jerk);
-  const double resistance = 1100 * (mass / empty_mass) + 32 * speed +
-                            2.1 * speed * speed,
+  const double resistance = running_resistance(mass, speed),
                slope = clampd(grade, -.12, .12),
                grade_force = mass * 9.80665 * slope;
   const double required = mass * requested + resistance + grade_force;
@@ -1057,9 +1102,10 @@ int tram_core_authority_step(int i, double target_speed, int emergency,
   } else {
     // Track brakes add to the wheel brakes in an emergency only.
     const double brake_limit =
-        max_brake + (emergency_brake ? tram::kTrackBrakeForceN : 0);
+        max_brake + (emergency_brake ? vehicle.track_brake_force : 0);
     brake = -required < brake_limit ? -required : brake_limit;
-    electric_brake = electric_brake_force(brake, speed);
+    electric_brake =
+        electric_brake_force(brake, speed, max_traction, max_power);
     acceleration = (-brake - resistance - grade_force) / mass;
     mode = emergency_brake ? 3 : 2;
   }
@@ -1431,7 +1477,9 @@ int tram_core_step(void *, double dt) {
       double brake = -(27500 * t.acceleration + resistance);
       if (brake > 0)
         t.regenerated_wh +=
-            electric_brake_force(brake, old) * av * dt / 3600 * .86 * .82;
+            electric_brake_force(brake, old, kReferenceVehicle.max_traction_force,
+                                 kReferenceVehicle.max_traction_power) *
+            av * dt / 3600 * .86 * .82;
       t.consumed_wh += 4500 * dt / 3600;
     }
     double movement = av * dt;

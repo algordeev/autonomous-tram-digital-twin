@@ -1,0 +1,222 @@
+{
+  "grid": {
+    "cases": 12,
+    "commits": [
+      "b16266f"
+    ],
+    "window": "service day 06:00-24:20 after 10 min warm-up, no storage, default fleet"
+  },
+  "surface": {
+    "b0": 147.34799999992052,
+    "b1PerT": 37.63340000000186,
+    "b2PerKw": 44.12146666666827,
+    "b3PerTKw": -0.10629333333337178,
+    "b4PerKw2": 0.0797666666666672,
+    "maxResidualWhPerVkm": 5.577999999995882
+  },
+  "targetWhPerVkm": {
+    "mean": 3040.0,
+    "min": 2390.0,
+    "max": 3880.0,
+    "summerMean": 4222.5
+  },
+  "band": [
+    {
+      "emptyMassT": 35.0,
+      "auxAtMeanKw": 36.38250641998524,
+      "auxAtMinKw": 21.95557771321846,
+      "auxAtMaxKw": 54.024860264027815
+    },
+    {
+      "emptyMassT": 35.5,
+      "auxAtMeanKw": 36.01646209049071,
+      "auxAtMinKw": 21.552784237905705,
+      "auxAtMaxKw": 53.699049308424165
+    },
+    {
+      "emptyMassT": 36.0,
+      "auxAtMeanKw": 35.649106739467726,
+      "auxAtMinKw": 21.148417621385867,
+      "auxAtMaxKw": 53.372181872040734
+    },
+    {
+      "emptyMassT": 36.5,
+      "auxAtMeanKw": 35.2804307849105,
+      "auxAtMinKw": 20.74246511371009,
+      "auxAtMaxKw": 53.04425110288924
+    },
+    {
+      "emptyMassT": 37.0,
+      "auxAtMeanKw": 34.910424532877485,
+      "auxAtMinKw": 20.334913798910854,
+      "auxAtMaxKw": 52.715250078416716
+    },
+    {
+      "emptyMassT": 37.5,
+      "auxAtMeanKw": 34.539078175669005,
+      "auxAtMinKw": 19.925750591984492,
+      "auxAtMaxKw": 52.38517180449496
+    },
+    {
+      "emptyMassT": 38.0,
+      "auxAtMeanKw": 34.166381789967616,
+      "auxAtMinKw": 19.514962235803704,
+      "auxAtMaxKw": 52.05400921439195
+    },
+    {
+      "emptyMassT": 38.5,
+      "auxAtMeanKw": 33.79232533493849,
+      "auxAtMinKw": 19.10253529795654,
+      "auxAtMaxKw": 51.72175516772387
+    },
+    {
+      "emptyMassT": 39.0,
+      "auxAtMeanKw": 33.416898650290165,
+      "auxAtMinKw": 18.688456167511113,
+      "auxAtMaxKw": 51.388402449387634
+    },
+    {
+      "emptyMassT": 39.5,
+      "auxAtMeanKw": 33.04009145429372,
+      "auxAtMinKw": 18.272711051703244,
+      "auxAtMaxKw": 51.05394376847352
+    },
+    {
+      "emptyMassT": 40.0,
+      "auxAtMeanKw": 32.66189334175995,
+      "auxAtMinKw": 17.855285972544724,
+      "auxAtMaxKw": 50.718371757157826
+    },
+    {
+      "emptyMassT": 40.5,
+      "auxAtMeanKw": 32.282293781972754,
+      "auxAtMinKw": 17.436166763350073,
+      "auxAtMaxKw": 50.38167896957415
+    },
+    {
+      "emptyMassT": 41.0,
+      "auxAtMeanKw": 31.901282116578436,
+      "auxAtMinKw": 17.015339065179287,
+      "auxAtMaxKw": 50.04385788066366
+    },
+    {
+      "emptyMassT": 41.5,
+      "auxAtMeanKw": 31.518847557428675,
+      "auxAtMinKw": 16.592788323194124,
+      "auxAtMaxKw": 49.70490088500368
+    },
+    {
+      "emptyMassT": 42.0,
+      "auxAtMeanKw": 31.13497918437723,
+      "auxAtMinKw": 16.16849978292568,
+      "auxAtMaxKw": 49.36480029561355
+    },
+    {
+      "emptyMassT": 42.5,
+      "auxAtMeanKw": 30.749665943028035,
+      "auxAtMinKw": 15.742458486449355,
+      "auxAtMaxKw": 49.023548342738195
+    },
+    {
+      "emptyMassT": 43.0,
+      "auxAtMeanKw": 30.36289664243379,
+      "auxAtMinKw": 15.314649268466502,
+      "auxAtMaxKw": 48.68113717260803
+    },
+    {
+      "emptyMassT": 43.5,
+      "auxAtMeanKw": 29.974659952743828,
+      "auxAtMinKw": 14.885056752287754,
+      "auxAtMaxKw": 48.3375588461749
+    },
+    {
+      "emptyMassT": 44.0,
+      "auxAtMeanKw": 29.584944402799778,
+      "auxAtMinKw": 14.45366534571654,
+      "auxAtMaxKw": 47.992805337823675
+    },
+    {
+      "emptyMassT": 44.5,
+      "auxAtMeanKw": 29.193738377677672,
+      "auxAtMinKw": 14.020459236829112,
+      "auxAtMaxKw": 47.64686853405883
+    },
+    {
+      "emptyMassT": 45.0,
+      "auxAtMeanKw": 28.80103011617482,
+      "auxAtMinKw": 13.585422389647814,
+      "auxAtMaxKw": 47.299740232165306
+    },
+    {
+      "emptyMassT": 45.5,
+      "auxAtMeanKw": 28.406807708240134,
+      "auxAtMinKw": 13.148538539704722,
+      "auxAtMaxKw": 46.951412138843125
+    },
+    {
+      "emptyMassT": 46.0,
+      "auxAtMeanKw": 28.01105909234619,
+      "auxAtMinKw": 12.709791189491767,
+      "auxAtMaxKw": 46.601875868814844
+    },
+    {
+      "emptyMassT": 46.5,
+      "auxAtMeanKw": 27.613772052801824,
+      "auxAtMinKw": 12.269163603793999,
+      "auxAtMaxKw": 46.251122943406244
+    },
+    {
+      "emptyMassT": 47.0,
+      "auxAtMeanKw": 27.21493421700282,
+      "auxAtMinKw": 11.826638804902474,
+      "auxAtMaxKw": 45.89914478909782
+    },
+    {
+      "emptyMassT": 47.5,
+      "auxAtMeanKw": 26.814533052619737,
+      "auxAtMinKw": 11.382199567702418,
+      "auxAtMaxKw": 45.54593273604791
+    },
+    {
+      "emptyMassT": 48.0,
+      "auxAtMeanKw": 26.412555864720787,
+      "auxAtMinKw": 10.935828414633573,
+      "auxAtMaxKw": 45.19147801658643
+    },
+    {
+      "emptyMassT": 48.5,
+      "auxAtMeanKw": 26.00898979282751,
+      "auxAtMinKw": 10.48750761051732,
+      "auxAtMaxKw": 44.83577176367757
+    },
+    {
+      "emptyMassT": 49.0,
+      "auxAtMeanKw": 25.603821807902257,
+      "auxAtMinKw": 10.037219157247783,
+      "auxAtMaxKw": 44.47880500935205
+    },
+    {
+      "emptyMassT": 49.5,
+      "auxAtMeanKw": 25.197038709264806,
+      "auxAtMinKw": 9.584944788341224,
+      "auxAtMaxKw": 44.12056868310726
+    },
+    {
+      "emptyMassT": 50.0,
+      "auxAtMeanKw": 24.788627121436082,
+      "auxAtMinKw": 9.130665963340078,
+      "auxAtMaxKw": 43.76105361027477
+    }
+  ],
+  "pointEstimate": {
+    "emptyMassKg": 42500,
+    "auxiliaryPowerKw": 30.7,
+    "whPerVkm": 3040.0,
+    "monthlyRmsWhPerVkm": 401.3,
+    "whPerVkmPerAuxKw": 44.51
+  },
+  "summerCheck": {
+    "extraAuxKw": 25.4,
+    "totalAuxKw": 56.2
+  }
+}

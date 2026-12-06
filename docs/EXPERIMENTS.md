@@ -89,23 +89,30 @@ Each network's default fleet, service from 08:00, a 10-minute warm-up and a
 
 | Scenario and controller | Grid-energy saving | Peak-power reduction | Flywheel charge, start → end | Notes |
 | --- | ---: | ---: | ---: | --- |
-| İzmir, 14 trams, reactive | 22.0% | 12.4% | 7.7 → 7.8 kWh | Flywheel only, no traction guidance |
-| İzmir, 14 trams, predictive | 22.0% | 12.4% | 7.7 → 7.8 kWh | 0 interventions |
+| İzmir, 14 trams, reactive | 11.0% | 21.4% | 6.2 → 6.8 kWh | Flywheel only, no traction guidance |
+| İzmir, 14 trams, predictive | 11.0% | 21.4% | 6.1 → 6.7 kWh | 146 interventions |
 | Nizhny 2+21, 10 trams, reactive | 23.1% | 8.7% | 15.2 → 16.3 kWh | Flywheel only, no traction guidance |
 | Nizhny 2+21, 10 trams, predictive | 23.1% | 8.7% | 15.2 → 16.3 kWh | 0 interventions |
 | Nizhny Route 2, 10 trams, reactive | 23.9% | 36.2% | 15.4 → 15.5 kWh | Flywheel only, no traction guidance |
 | Nizhny Route 2, 10 trams, predictive | 23.9% | 36.2% | 15.4 → 15.5 kWh | 0 interventions |
 
-These are simulator outputs, not measured savings for either real operator.
+İzmir runs the calibrated Hyundai Rotem vehicle on the OpenStreetMap track
+([CALIBRATION.md](CALIBRATION.md)); in v0.1.0, with the reference vehicle, the
+İzmir rows were 22.0% and 12.4%. The Nizhny rows are unchanged. These are
+simulator outputs, not measured savings for either real operator.
 Sensitivity sweeps around this baseline (time of day, fleet size, storage size,
 flywheel efficiency), the credibility checks and the figures are in
 [RESULTS.md](RESULTS.md).
 
-The predictive controller does not improve on reactive flywheels; its results
-are identical. Both strategies run the same SOC and forecast dispatch, and the
-only difference, a traction-guidance rule that limits accelerating trams above
-the section's grid setpoint, never fires while the flywheels hold the grid at
-that setpoint. Earlier versions of this table showed predictive differences
+The predictive controller does not clearly improve on reactive flywheels.
+Both strategies run the same SOC and forecast dispatch, and the only
+difference is a traction-guidance rule that limits accelerating trams above
+the section's grid setpoint. On Nizhny it never fires while the flywheels hold
+the grid at that setpoint. On the calibrated İzmir line it fires 146 times in
+the hour, but its energy saving and instantaneous peak reduction are the same
+as reactive here, and over four fleet phasings its peak reduction
+(17.2 ± 4.3%) is within the spread of reactive (18.4 ± 4.3%; see
+[RESULTS.md](RESULTS.md#sensitivity)). Earlier versions of this table showed predictive differences
 (for example 14.5% peak reduction on İzmir, 28.5% on Route 2). They were
 artefacts of two errors in that threshold, fixed in `f2e75e0`. The traction
 guidance should not be presented as a benefit.

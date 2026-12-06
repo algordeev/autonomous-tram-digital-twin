@@ -22,7 +22,7 @@
     "check": "npm run build",
     "preview": "vite preview",
     "test": "npm run test:core && npm run test:wasm && npm run test:config && npm run test:ui && npm run test:safety",
-    "test:core": "node --test tests/vehicle-dynamics.test.mjs tests/passenger-model.test.mjs tests/headless.test.mjs",
+    "test:core": "node --test tests/vehicle-dynamics.test.mjs tests/vehicle-profile.test.mjs tests/passenger-model.test.mjs tests/headless.test.mjs",
     "test:simulation": "node --test tests/simulation.test.mjs",
     "test:wasm": "node --test tests/wasm-core.test.mjs",
     "test:config": "node --test tests/network-config.test.mjs",

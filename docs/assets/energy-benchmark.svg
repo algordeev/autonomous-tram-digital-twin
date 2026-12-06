@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" width="1000" height="460" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title id="title">Energy and peak-power benchmark</title>
-<desc id="desc">İzmir reactive: grid-energy saving 22.0%, peak-power reduction 12.4%; İzmir predictive: grid-energy saving 22.0%, peak-power reduction 12.4%; Nizhny 2+21 reactive: grid-energy saving 23.1%, peak-power reduction 8.7%; Nizhny 2+21 predictive: grid-energy saving 23.1%, peak-power reduction 8.7%; Nizhny Route 2 reactive: grid-energy saving 23.9%, peak-power reduction 36.2%; Nizhny Route 2 predictive: grid-energy saving 23.9%, peak-power reduction 36.2%</desc>
+<desc id="desc">İzmir reactive: grid-energy saving 11.0%, peak-power reduction 21.4%; İzmir predictive: grid-energy saving 11.0%, peak-power reduction 21.4%; Nizhny 2+21 reactive: grid-energy saving 23.1%, peak-power reduction 8.7%; Nizhny 2+21 predictive: grid-energy saving 23.1%, peak-power reduction 8.7%; Nizhny Route 2 reactive: grid-energy saving 23.9%, peak-power reduction 36.2%; Nizhny Route 2 predictive: grid-energy saving 23.9%, peak-power reduction 36.2%</desc>
 <rect width="1000" height="460" fill="#fcfcfb"/>
 <line x1="64" x2="976" y1="384.0" y2="384.0" stroke="#9a998f" stroke-width="1"/>
 <text x="54" y="384.0" dy="0.32em" text-anchor="end" font-size="12" fill="#5f5e58">0%</text>
@@ -17,16 +17,16 @@
 <text x="82" y="28" dy="0.32em" font-size="13" fill="#1f1e1c">Grid-energy saving</text>
 <rect x="274" y="22" width="12" height="12" rx="3" fill="#eb6834"/>
 <text x="292" y="28" dy="0.32em" font-size="13" fill="#1f1e1c">Peak-power reduction</text>
-<path d="M95.0 384.0V212.0Q95.0 208.0 99.0 208.0H135.0Q139.0 208.0 139.0 212.0V384.0Z" fill="#2a78d6"/>
-<text x="117.0" y="202.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1f1e1c">22.0%</text>
-<path d="M141.0 384.0V288.9Q141.0 284.9 145.0 284.9H181.0Q185.0 284.9 185.0 288.9V384.0Z" fill="#eb6834"/>
-<text x="163.0" y="278.9" text-anchor="middle" font-size="11" font-weight="600" fill="#1f1e1c">12.4%</text>
+<path d="M95.0 384.0V300.1Q95.0 296.1 99.0 296.1H135.0Q139.0 296.1 139.0 300.1V384.0Z" fill="#2a78d6"/>
+<text x="117.0" y="290.1" text-anchor="middle" font-size="11" font-weight="600" fill="#1f1e1c">11.0%</text>
+<path d="M141.0 384.0V216.9Q141.0 212.9 145.0 212.9H181.0Q185.0 212.9 185.0 216.9V384.0Z" fill="#eb6834"/>
+<text x="163.0" y="206.9" text-anchor="middle" font-size="11" font-weight="600" fill="#1f1e1c">21.4%</text>
 <text x="140.0" y="406" text-anchor="middle" font-size="12" fill="#1f1e1c">İzmir</text>
 <text x="140.0" y="422" text-anchor="middle" font-size="12" fill="#5f5e58">reactive</text>
-<path d="M247.0 384.0V212.0Q247.0 208.0 251.0 208.0H287.0Q291.0 208.0 291.0 212.0V384.0Z" fill="#2a78d6"/>
-<text x="269.0" y="202.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1f1e1c">22.0%</text>
-<path d="M293.0 384.0V288.9Q293.0 284.9 297.0 284.9H333.0Q337.0 284.9 337.0 288.9V384.0Z" fill="#eb6834"/>
-<text x="315.0" y="278.9" text-anchor="middle" font-size="11" font-weight="600" fill="#1f1e1c">12.4%</text>
+<path d="M247.0 384.0V299.9Q247.0 295.9 251.0 295.9H287.0Q291.0 295.9 291.0 299.9V384.0Z" fill="#2a78d6"/>
+<text x="269.0" y="289.9" text-anchor="middle" font-size="11" font-weight="600" fill="#1f1e1c">11.0%</text>
+<path d="M293.0 384.0V216.9Q293.0 212.9 297.0 212.9H333.0Q337.0 212.9 337.0 216.9V384.0Z" fill="#eb6834"/>
+<text x="315.0" y="206.9" text-anchor="middle" font-size="11" font-weight="600" fill="#1f1e1c">21.4%</text>
 <text x="292.0" y="406" text-anchor="middle" font-size="12" fill="#1f1e1c">İzmir</text>
 <text x="292.0" y="422" text-anchor="middle" font-size="12" fill="#5f5e58">predictive</text>
 <path d="M399.0 384.0V203.0Q399.0 199.0 403.0 199.0H439.0Q443.0 199.0 443.0 203.0V384.0Z" fill="#2a78d6"/>

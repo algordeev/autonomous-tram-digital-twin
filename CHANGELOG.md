@@ -5,6 +5,68 @@ Keep a Changelog; release labels use semantic version numbers.
 
 ## Unreleased
 
+### Added
+
+- İzmir Konak calibration against open operator data
+  ([docs/CALIBRATION.md](docs/CALIBRATION.md)): the monthly traction energy
+  per km (stored byte-for-byte with checksums in `data/izmir/`), a 3.04 kWh/km
+  non-summer target, and scripts for the target, the geometry fit, the
+  mass × auxiliary-power grid, the fit and the commercial speed.
+- Per-network vehicle profiles (C ABI 14, `tram_core_vehicle_configure`): a
+  network may define its own length, capacity, mass, power, forces and
+  auxiliary load. İzmir runs the Hyundai Rotem tram (32.2 m, 285 passengers,
+  480 kW), with a fitted 42.5 t empty mass and 30.7 kW auxiliary power. The
+  Nizhny networks keep the reference vehicle and their results are unchanged.
+- `--empty-mass-kg` and `--aux-power-kw` for energy cases; `vehicle_mass_kg`
+  and `aux_kw` columns in the results.
+- Fleet-phasing replicates in the energy sweeps; the braking study covers both
+  vehicles.
+
+### Changed
+
+- İzmir platform positions fitted to the official inter-stop distances, with
+  the Atatürk Spor Salonu → Alsancak Gar leg, which the operator lists as
+  374 m, set to the 557 m it lists for the other direction (cycle
+  23,544 → 24,720 m); approach detectors stay 160 m before their platforms.
+- İzmir track drawn from OpenStreetMap (© OpenStreetMap contributors, ODbL,
+  snapshot in `data/izmir/osm-2026-12-06/`): each direction on its own track,
+  including the separate street towards Fahrettin Altay between Halkapınar and
+  Alsancak Gar and the Göztepe–Üçkuyular tracks, which were drawn swapped.
+  Curve speed limits now follow the real alignment. Telemetry readers on a
+  street their direction does not use are removed.
+- İzmir map: both termini are drawn as two stub platform tracks with an
+  island platform and buffer stops, aligned with the track, and a tram
+  standing at a terminus is drawn along its platform track. The Halkapınar
+  depot is drawn from OSM, with its leads leaving past the platform ends.
+  New map-focus views for the termini and the split-track sections.
+- İzmir termini (display only): the double-ended trams no longer turn round
+  at the buffer stop. A tram leaves from its other cab back along its
+  platform track and changes track on the scissors crossover, from the OSM
+  switch positions (39–71 m before the Halkapınar stop, 128–159 m before
+  Fahrettin Altay); a tram for P2 crosses before the stop, over the drawn
+  P2 junction. Every drawn crossover is at least five times as long as the
+  sideways distance it covers, so a tram turns by at most about 18°, and a
+  drawn tram never moves backwards against the model. The engine's
+  reversal loop, and so the physics, is unchanged.
+- İzmir signalised crossings moved to their OSM intersections (they were up to
+  560 m away); the inbound Üçkuyular signal is removed, because that track
+  crosses no signalised road there.
+- İzmir results regenerated with the calibrated model on the OSM track:
+  reactive flywheel saving 11.0% (was 22.0%), 0.298 kWh/vkm (was 0.297),
+  15-min peak reduction 11.2% (was 22.6%), instantaneous peak reduction 21.4%
+  (was 12.4%; 18.4 ± 4.3% over four phasings). Simulated commercial speed
+  24.3–25.6 km/h against the 24 km/h planned. Safety stress, fault ablation
+  and disturbance runs: no violations.
+
+### Fixed
+
+- At İzmir's two-track terminals a tram may enter a crossing behind a leader
+  that is berthed at the other platform.
+- The safety oracle no longer takes a tram on the other direction's track for
+  the tram ahead where the two İzmir directions run on separate streets.
+
+## 0.1.0 - 2026-11-09
+
 ### Fixed
 
 - A crossing whose entry detection was lost is released once the owner's

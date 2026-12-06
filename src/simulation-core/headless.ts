@@ -7,6 +7,7 @@ import {
   type SimulationSnapshot,
 } from "./engine.ts";
 import { isCppRuntimeReady } from "./cpp-runtime.ts";
+import type { VehicleProfile } from "./vehicle-profile.ts";
 
 export interface HeadlessSimulationOptions {
   scenarioId?: string;
@@ -58,6 +59,7 @@ function createHeadlessEngine(options: {
     fixedStepSeconds: options.fixedStepSeconds,
     storageScale: options.storageScale,
     etaScale: options.etaScale,
+    vehicle: options.vehicle,
   });
   const groupsApplied = options.fleetGroups
     ? engine.setFleetGroupCounts(options.fleetGroups)
@@ -229,6 +231,8 @@ export interface EnergyComparisonReport {
   rollingPeakWindowSeconds: number;
   tramCount: number;
   fleetGroups: Record<string, number> | null;
+  /** Vehicle simulated (network profile plus any calibration overrides). */
+  vehicle: VehicleProfile;
   rows: EnergyComparisonRow[];
 }
 
@@ -321,12 +325,14 @@ export function runEnergyComparison(options: {
   let tramCount = 0;
   let fleetGroups: Record<string, number> | null = null;
   let fixedStepSeconds = 0;
+  let vehicle: VehicleProfile | null = null;
   let flywheelEfficiency: { chargeEfficiency: number; dischargeEfficiency: number } | null = null;
   const raw = strategies.map((strategy) => {
     const engine = createHeadlessEngine({ ...options, energyStrategy: strategy });
     tramCount = engine.getSnapshot().trams.length;
     fleetGroups = engine.getFleetGroupCounts();
     fixedStepSeconds = engine.fixedStepSeconds;
+    vehicle = { ...engine.vehicleProfile };
     advanceHeadless(engine, warmUpSeconds);
     const before = engine.getSnapshot();
     const headwayBefore = engine.getTerminalHeadwayStats();
@@ -440,6 +446,7 @@ export function runEnergyComparison(options: {
     rollingPeakWindowSeconds: ROLLING_PEAK_WINDOW_SECONDS,
     tramCount,
     fleetGroups,
+    vehicle: vehicle!,
     rows: raw.map((row) => ({
       ...row,
       gridWhPerVehicleKm: normalizedGridWh(row.socCorrectedGridKWh, row.distanceKm),

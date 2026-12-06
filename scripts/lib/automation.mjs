@@ -12,9 +12,8 @@ import { gitCommit, initializeCore } from "./energy-case.mjs";
 export { gitCommit, initializeCore };
 
 export const FIXED_STEP_SECONDS = 0.05;
-export const TRAM_LENGTH_METERS = 15;
-/** Front-to-front spacing the engine enforces as the physical minimum (15 m body + 7 m gap). */
-export const MIN_FRONT_SEPARATION_METERS = 22;
+/** Clear gap between two trams that the engine enforces (rear of leader to front of follower). */
+export const PHYSICAL_TRAM_GAP_METERS = 7;
 
 /** Deterministic generator (mulberry32); the seed is reported with every result. */
 export function seededRandom(seed) {
@@ -45,12 +44,15 @@ export const stepEngine = (engine) => engine.stepFixed(FIXED_STEP_SECONDS);
 const ON_LINE = new Set(["in-service", "to-depot"]);
 // Physical service-brake limit (control_parameters.hpp, kServiceDecelerationMps2).
 const SERVICE_DECELERATION_MPS2 = 1.25;
+// Drawn distance within which a following segment counts as the same track.
+const CONTINUATION_TOLERANCE_METERS = 40;
 
 /**
  * Independent invariant checks on every step, from engine geometry rather than
  * from the controllers' own bookkeeping:
  *  - collision: a tram's front inside the body of the tram ahead on the same track;
- *  - separation: front-to-front spacing below the 22 m physical minimum;
+ *  - separation: front-to-front spacing below the physical minimum (one body
+ *    plus 7 m: 22 m for the 15 m reference tram);
  *  - overtaking: two trams on one directed segment swap order;
  *  - conflict zone: more than one tram body inside a junction conflict zone;
  *  - crossing: a tram body inside a crossing while road traffic has green or amber;
@@ -64,6 +66,10 @@ const SERVICE_DECELERATION_MPS2 = 1.25;
 export class SafetyOracle {
   constructor(engine) {
     this.engine = engine;
+    // Body length of this network's trams; the physical minimum front-to-front
+    // spacing is one body plus the 7 m gap (22 m for the 15 m reference tram).
+    this.tramLengthMeters = engine.vehicleProfile.lengthMeters;
+    this.minFrontSeparationMeters = this.tramLengthMeters + PHYSICAL_TRAM_GAP_METERS;
     this.segments = engine.segments;
     this.outgoing = new Map();
     for (const segment of this.segments.values()) {
@@ -162,21 +168,38 @@ export class SafetyOracle {
     if (best) return best;
     // Walk forward over following segments; a segment leading straight back to
     // where this one started is the opposite track at a terminus, not the way ahead.
-    const frontier = [{ node: segment.to, from: segment.from, travelled: (1 - tram.progress) * segment.lengthMeters, depth: 0 }];
+    // Stations share one node name for both directions, so a following segment
+    // must also start where this one ends on the drawing: where the two
+    // directions run on separate streets (İzmir, Alsancak), the other
+    // direction's segment leaves the shared node from its own platform.
+    const frontier = [{ segment, node: segment.to, from: segment.from, travelled: (1 - tram.progress) * segment.lengthMeters, depth: 0 }];
     while (frontier.length > 0) {
-      const { node, from, travelled, depth } = frontier.shift();
+      const { segment: current, node, from, travelled, depth } = frontier.shift();
       if (travelled > 60 || depth > 4) continue;
       for (const next of this.outgoing.get(node) ?? []) {
-        if (next.to === from) continue;
+        if (next.to === from || !this.continues(current, next)) continue;
         for (const other of bySegment.get(next.id) ?? []) {
           if (other === tram) continue;
           const gap = travelled + other.progress * next.lengthMeters;
           if (best === null || gap < best.gap) best = { gap, other };
         }
-        frontier.push({ node: next.to, from: next.from, travelled: travelled + next.lengthMeters, depth: depth + 1 });
+        frontier.push({ segment: next, node: next.to, from: next.from, travelled: travelled + next.lengthMeters, depth: depth + 1 });
       }
     }
     return best;
+  }
+
+  /**
+   * Whether `next` is the same track continuing from the end of `segment`: it
+   * starts within CONTINUATION_TOLERANCE_METERS of where `segment` ends on the
+   * drawing (largest legitimate gap: 12 m, Nizhny N2B12; the other İzmir
+   * direction at Alsancak Gar starts 122 m away).
+   */
+  continues(segment, next) {
+    const end = segment.points[segment.points.length - 1];
+    const start = next.points[0];
+    const metersPerUnit = segment.lengthMeters / segment.lengthRef;
+    return Math.hypot(start.x - end.x, start.y - end.y) * metersPerUnit <= CONTINUATION_TOLERANCE_METERS;
   }
 
   /** İzmir terminals have two berths on one track model; side-by-side trams there are not in line. */
@@ -190,12 +213,12 @@ export class SafetyOracle {
     const segment = this.segments.get(segmentId);
     if (!segment) return null;
     if (tram.segmentId === segmentId) {
-      return [tram.progress - TRAM_LENGTH_METERS / segment.lengthMeters, tram.progress];
+      return [tram.progress - this.tramLengthMeters / segment.lengthMeters, tram.progress];
     }
     if (!this.engine.bodySegmentIds(tram).includes(segmentId)) return null;
     const current = this.segments.get(tram.segmentId);
     const intoCurrent = tram.progress * (current?.lengthMeters ?? 0);
-    return [1 - Math.max(0, TRAM_LENGTH_METERS - intoCurrent) / segment.lengthMeters, 1];
+    return [1 - Math.max(0, this.tramLengthMeters - intoCurrent) / segment.lengthMeters, 1];
   }
 
   check() {
@@ -213,9 +236,9 @@ export class SafetyOracle {
       const ahead = this.gapAhead(tram, bySegment);
       if (!ahead) continue;
       this.minGapMeters = Math.min(this.minGapMeters, ahead.gap);
-      if (ahead.gap < TRAM_LENGTH_METERS) {
+      if (ahead.gap < this.tramLengthMeters) {
         this.violation("collision", `${tram.id} front ${ahead.gap.toFixed(2)} m behind ${ahead.other.id} front`);
-      } else if (ahead.gap < MIN_FRONT_SEPARATION_METERS - 0.5) {
+      } else if (ahead.gap < this.minFrontSeparationMeters - 0.5) {
         this.violation("separation", `${tram.id} ${ahead.gap.toFixed(2)} m behind ${ahead.other.id}`);
       }
     }
@@ -296,7 +319,7 @@ export class SafetyOracle {
         }
         for (const tram of trams) {
           const segment = this.segments.get(tram.segmentId);
-          if (segment?.from === definition.nodeId && tram.progress * segment.lengthMeters < TRAM_LENGTH_METERS) {
+          if (segment?.from === definition.nodeId && tram.progress * segment.lengthMeters < this.tramLengthMeters) {
             this.violation("pointsMovedWhileLocked", `${definition.id} moved under ${tram.id}`);
           }
         }

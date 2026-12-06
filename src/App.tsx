@@ -64,7 +64,32 @@ const MAP_FOCUS_PRESETS: Record<string, MapFocusPreset[]> = {
     { id: "sennaya", label: "Sennaya · junction", segmentId: "N2A06", at: 0.88, zoom: 6 },
     { id: "osharskaya", label: "Belinskogo × Osharskaya", segmentId: "N2A03", at: 0.32, zoom: 6 },
   ],
+  "izmir-konak": [
+    { id: "halkapinar", label: "Halkapınar · terminus and depot", segmentId: "IZK-I18", at: 0.85, zoom: 14 },
+    { id: "alsancak", label: "Halkapınar – Alsancak Gar · split directions", segmentId: "IZK-O02", at: 0.5, zoom: 4 },
+    { id: "goztepe", label: "Göztepe – Üçkuyular · separate tracks", segmentId: "IZK-O15", at: 0.5, zoom: 5 },
+    { id: "fahrettin-altay", label: "Fahrettin Altay · terminus", segmentId: "IZK-O18", at: 0.85, zoom: 14 },
+  ],
 };
+
+/**
+ * Heading of the track arriving at `at`, taken over the last 30 m before it.
+ * Both İzmir termini reverse on the spot: the drawn track turns back at the
+ * platform end, so the heading of the segment piece at that point is the
+ * reversal hook, not the platform track.
+ */
+function approachAngle(
+  segment: ScenarioDefinition["segments"][number],
+  at: number,
+) {
+  const end = sampleTrackSegment(segment, at);
+  const lengthMeters = segment.lengthMeters ?? 0;
+  if (!(lengthMeters > 0)) return end.angle;
+  const start = sampleTrackSegment(segment, Math.max(0, at - 30 / lengthMeters));
+  const dx = end.point.x - start.point.x;
+  const dy = end.point.y - start.point.y;
+  return Math.hypot(dx, dy) > 1e-6 ? Math.atan2(dy, dx) : end.angle;
+}
 
 function screenSpaceScale(zoom: number) {
   return 1 / Math.max(MIN_MAP_ZOOM, zoom);
@@ -752,41 +777,15 @@ function drawStationPlatforms(
     const location = sampleTrackSegment(segment, reader.displayAt ?? reader.at);
     const routeColor =
       scenario.routes.find((route) => route.id === reader.routeId)?.color ?? "#f4a62a";
+    if (scenario.id === "izmir-konak" && reader.terminal) {
+      const terminal = izmirTerminals(scenario).find((item) => item.readerId === reader.id);
+      if (terminal) {
+        drawIzmirTerminal(context, terminal, routeColor, zoom, tramBodyPixels(Boolean(scenario.mapContext)));
+        continue;
+      }
+    }
     withScreenSpace(context, location.point, zoom, () => {
       context.rotate(location.angle);
-      if (scenario.id === "izmir-konak" && reader.terminal) {
-        // Both Konak Tram termini have two platform tracks. Keep this short
-        // parallel berth leg in screen space so it remains readable at every
-        // map zoom while the operational core treats it as an independent bay.
-        const secondTrackY = -16;
-        context.strokeStyle = "#586975";
-        context.lineWidth = 2.2;
-        context.beginPath();
-        context.moveTo(-36, secondTrackY - 2.5);
-        context.lineTo(36, secondTrackY - 2.5);
-        context.moveTo(-36, secondTrackY + 2.5);
-        context.lineTo(36, secondTrackY + 2.5);
-        context.stroke();
-        context.strokeStyle = "rgba(116, 137, 150, 0.75)";
-        context.lineWidth = 1;
-        for (let x = -32; x <= 32; x += 8) {
-          context.beginPath();
-          context.moveTo(x, secondTrackY - 5);
-          context.lineTo(x, secondTrackY + 5);
-          context.stroke();
-        }
-        roundedRect(context, -25, secondTrackY - 18.5, 50, 9, 3.5);
-        context.fillStyle = "#455663";
-        context.strokeStyle = "#8ea1ac";
-        context.lineWidth = 1.2;
-        context.fill();
-        context.stroke();
-        context.fillStyle = routeColor;
-        context.font = "800 7px ui-monospace, SFMono-Regular, monospace";
-        context.textAlign = "center";
-        context.textBaseline = "middle";
-        context.fillText("P2", 0, secondTrackY - 14);
-      }
       const platformY = 14;
       roundedRect(context, -25, platformY - 4.5, 50, 9, 3.5);
       context.fillStyle = "#455663";
@@ -806,15 +805,372 @@ function drawStationPlatforms(
       context.fill();
       context.fillStyle = "rgba(225, 237, 243, 0.82)";
       context.fillRect(-9, platformY - 1.2, 18, 2.4);
-      if (scenario.id === "izmir-konak" && reader.terminal) {
-        context.fillStyle = routeColor;
-        context.font = "800 7px ui-monospace, SFMono-Regular, monospace";
-        context.textAlign = "center";
-        context.textBaseline = "middle";
-        context.fillText("P1", 0, platformY);
-      }
     });
   }
+}
+
+/** Screen-space offset of the second platform track at an İzmir terminus (left of the approach). */
+const IZMIR_TERMINAL_SECOND_TRACK_Y = -20;
+/** Screen-space gap between a berthed tram's front and the buffer stop. */
+const IZMIR_TERMINAL_BUFFER_GAP = 3;
+/** Screen-space length of the island platform behind the buffer stops. */
+const IZMIR_TERMINAL_PLATFORM_TAIL = 58;
+/** Below this zoom the terminal drawing keeps its size in metres instead of pixels. */
+const IZMIR_TERMINAL_REFERENCE_ZOOM = 14;
+/**
+ * A crossover is at least this many times as long as the sideways distance it
+ * covers, so a tram on it never turns by more than about 17°.
+ */
+const IZMIR_CROSSOVER_LENGTH_PER_OFFSET = 5;
+/** Shortest drawn crossover between the two real platform tracks (m). */
+const IZMIR_CROSSOVER_MIN_METERS = 40;
+/**
+ * An arriving tram learns its platform at the approach detector 160 m before
+ * the stop, so a crossover to the second platform must end before it.
+ */
+const IZMIR_ARRIVAL_CROSSOVER_LIMIT_METERS = 150;
+
+/** Largest drawn shift of a berthed tram's body towards the buffer stop (m). */
+const IZMIR_TERMINAL_MAX_BODY_SHIFT_METERS = 80;
+
+type TrackSegmentDefinition = ScenarioDefinition["segments"][number];
+
+interface IzmirTerminal {
+  readerId: string;
+  /** Platform end on the running track, and the heading of the approach. */
+  point: Point;
+  angle: number;
+  segment: TrackSegmentDefinition;
+  at: number;
+  /** Length of the model's reversal leg after the stop (m). */
+  reversal: number;
+  /**
+   * The model reverses along a short loop onto the other platform track; once
+   * on it, a tram `loopOffset` metres past the stop on the route is level
+   * with a point that same distance minus `loopOffset` behind the stop.
+   */
+  loopOffset: number;
+  /** Route segments before the terminal segment, and after the reversal. */
+  before: TrackSegmentDefinition[];
+  after: TrackSegmentDefinition[];
+  /** OSM scissors switches, metres before the stop. */
+  crossover: [number, number];
+  metersPerUnit: number;
+}
+
+const ROUTE_WALK_METERS = 2500;
+
+/** Each İzmir terminus: platform end, approach heading, and the route around it. */
+function izmirTerminals(scenario: ScenarioDefinition): IzmirTerminal[] {
+  if (scenario.id !== "izmir-konak") return [];
+  const metersPerUnit = scenario.metersPerReferenceUnit ?? 1;
+  const byId = new Map(scenario.segments.map((item) => [item.id, item]));
+  return scenario.readers.flatMap((reader) => {
+    if (reader.kind !== "station" || !reader.terminal || !reader.crossoverMeters) return [];
+    const segment = byId.get(reader.segmentId);
+    if (!segment?.lengthMeters) return [];
+    const route = scenario.routes.find((item) => item.segmentIds.includes(segment.id));
+    if (!route) return [];
+    const ids = route.segmentIds;
+    const index = ids.indexOf(segment.id);
+    const walk = (step: 1 | -1) => {
+      const list: TrackSegmentDefinition[] = [];
+      let total = 0;
+      for (let i = 1; i < ids.length && total < ROUTE_WALK_METERS; i += 1) {
+        const item = byId.get(ids[(index + step * i + ids.length * i) % ids.length]);
+        if (!item?.lengthMeters) break;
+        list.push(item);
+        total += item.lengthMeters;
+      }
+      return list;
+    };
+    const at = reader.displayAt ?? reader.at;
+    const point = sampleTrackSegment(segment, at).point;
+    const angle = approachAngle(segment, at);
+    const after = walk(1);
+    const reversal = (1 - at) * segment.lengthMeters;
+    // Distance behind the stop, along the approach, of the loop's far end.
+    const loopEnd = after[0]?.points[0] ?? point;
+    const behind =
+      -((loopEnd.x - point.x) * Math.cos(angle) + (loopEnd.y - point.y) * Math.sin(angle)) *
+      metersPerUnit;
+    return [{
+      readerId: reader.id,
+      point,
+      angle,
+      segment,
+      at,
+      reversal,
+      loopOffset: reversal - behind,
+      before: walk(-1),
+      after,
+      crossover: reader.crossoverMeters,
+      metersPerUnit,
+    }];
+  });
+}
+
+/** Distance of a tram along its route from the terminal stop (m): negative before it. */
+function izmirRouteOffset(terminal: IzmirTerminal, tram: SimulationSnapshot["trams"][number]) {
+  const { segment, at, reversal } = terminal;
+  const length = segment.lengthMeters ?? 0;
+  if (tram.segmentId === segment.id) return (tram.progress - at) * length;
+  let total = reversal;
+  for (const item of terminal.after) {
+    const itemLength = item.lengthMeters ?? 0;
+    if (tram.segmentId === item.id) return total + tram.progress * itemLength;
+    total += itemLength;
+  }
+  total = -at * length;
+  for (const item of terminal.before) {
+    const itemLength = item.lengthMeters ?? 0;
+    if (tram.segmentId === item.id) return total - (1 - tram.progress) * itemLength;
+    total -= itemLength;
+  }
+  return null;
+}
+
+/** Point on the route `offset` metres from the terminal stop. */
+function izmirRoutePoint(terminal: IzmirTerminal, offset: number): Point {
+  const { segment, at, reversal } = terminal;
+  const length = segment.lengthMeters ?? 1;
+  if (offset >= -at * length && offset <= reversal) {
+    return sampleTrackSegment(segment, at + offset / length).point;
+  }
+  const list = offset > 0 ? terminal.after : terminal.before;
+  let remaining = offset > 0 ? offset - reversal : -offset - at * length;
+  for (const item of list) {
+    const itemLength = item.lengthMeters ?? 1;
+    if (remaining <= itemLength) {
+      const t = remaining / itemLength;
+      return sampleTrackSegment(item, offset > 0 ? t : 1 - t).point;
+    }
+    remaining -= itemLength;
+  }
+  const last = list[list.length - 1];
+  return last ? sampleTrackSegment(last, offset > 0 ? 1 : 0).point : terminal.point;
+}
+
+const smoothStep = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+
+/** max(0, value), rounded off over ±radius so a standing tram starts smoothly. */
+const smoothPositive = (value: number, radius: number) =>
+  value <= -radius ? 0 : value >= radius ? value : (value + radius) ** 2 / (4 * radius);
+
+/**
+ * Sizes of a terminus drawing at `zoom`. The drawing is in screen space down
+ * to the reference zoom and keeps its size in metres below it, so crossover
+ * lengths and the angles trams turn through stay the same at every zoom.
+ */
+function izmirTerminalLayout(terminal: IzmirTerminal, zoom: number, bodyPixels: number) {
+  const scale = Math.min(1, zoom / IZMIR_TERMINAL_REFERENCE_ZOOM);
+  const pixelsPerMeter = Math.max(MIN_MAP_ZOOM, zoom) / terminal.metersPerUnit;
+  const secondPixels = IZMIR_TERMINAL_SECOND_TRACK_Y * scale;
+  const secondMeters = Math.abs(secondPixels) / pixelsPerMeter;
+  const platformMeters = (IZMIR_TERMINAL_PLATFORM_TAIL * scale) / pixelsPerMeter;
+  // Drawn body shift that puts the front, not the centre, at the buffer stop.
+  // Zoomed far out the drawn body is hundreds of metres long; the shift is
+  // capped there so the terminal manoeuvre stays where the platform tracks
+  // still run side by side.
+  const backMeters = Math.min(
+    IZMIR_TERMINAL_MAX_BODY_SHIFT_METERS,
+    (bodyPixels / 2 + IZMIR_TERMINAL_BUFFER_GAP * scale) / pixelsPerMeter,
+  );
+  const [near, far] = terminal.crossover;
+  // Crossovers are placed by where the drawn body centre is. They start
+  // behind a berthed tram's centre (zoomed out, the drawn body is longer than
+  // the platform) so a tram does not move sideways while it stands.
+  // Onto the second platform (drawn): gentle, and complete before the
+  // approach detector assigns the platform.
+  const crossingLength = IZMIR_CROSSOVER_LENGTH_PER_OFFSET * secondMeters;
+  const secondTo = Math.min(
+    IZMIR_ARRIVAL_CROSSOVER_LIMIT_METERS,
+    Math.max(far, near + crossingLength),
+  );
+  const secondFrom = Math.max(platformMeters, backMeters, secondTo - crossingLength);
+  // From the arrival track to the departure track, at the OSM scissors.
+  const departureFrom = Math.max(near, backMeters);
+  const departureTo = Math.max(far - near, IZMIR_CROSSOVER_MIN_METERS) + departureFrom;
+  return {
+    scale,
+    pixelsPerMeter,
+    backMeters,
+    secondPixels,
+    secondMeters,
+    secondCrossover: [secondFrom, Math.max(secondTo, secondFrom + crossingLength)] as [number, number],
+    departureCrossover: [departureFrom, departureTo] as [number, number],
+  };
+}
+
+/**
+ * İzmir terminus (Halkapınar, Fahrettin Altay): two stub platform tracks with
+ * an island platform between them, ending at buffer stops, as in
+ * OpenStreetMap. The second platform track joins the arrival track over the
+ * same crossover curve the trams follow (izmirTerminalPose). Drawn in screen
+ * space so it stays readable when zoomed in; the core treats the two tracks
+ * as independent berths.
+ */
+function drawIzmirTerminal(
+  context: CanvasRenderingContext2D,
+  terminal: IzmirTerminal,
+  routeColor: string,
+  zoom: number,
+  bodyPixels: number,
+) {
+  const layout = izmirTerminalLayout(terminal, zoom, bodyPixels);
+  const { scale, secondPixels: second, pixelsPerMeter } = layout;
+  const joinFrom = layout.secondCrossover[0] * pixelsPerMeter;
+  const joinTo = layout.secondCrossover[1] * pixelsPerMeter;
+  const lateral = (x: number) => second * (1 - smoothStep(joinFrom, joinTo, -x));
+  withScreenSpace(context, terminal.point, zoom, () => {
+    context.rotate(terminal.angle);
+    // Second platform track, joining the arrival track behind the platform.
+    context.strokeStyle = "#586975";
+    context.lineWidth = 2.2 * Math.max(0.5, scale);
+    context.lineCap = "round";
+    for (const rail of [-2.5, 2.5]) {
+      context.beginPath();
+      context.moveTo(-joinTo, rail * scale);
+      for (let x = -joinTo; x <= 0; x += 2) context.lineTo(x, lateral(x) + rail * scale);
+      context.lineTo(0, second + rail * scale);
+      context.stroke();
+    }
+    if (scale >= 0.5) {
+      context.strokeStyle = "rgba(116, 137, 150, 0.75)";
+      context.lineWidth = 1;
+      for (let x = -joinFrom; x <= -2; x += 8) {
+        context.beginPath();
+        context.moveTo(x, second - 5 * scale);
+        context.lineTo(x, second + 5 * scale);
+        context.stroke();
+      }
+    }
+    // Island platform between the two tracks.
+    const top = second + 6.5 * scale;
+    const bottom = -6.5 * scale;
+    roundedRect(context, -54 * scale, top, 48 * scale, bottom - top, 3 * scale);
+    context.fillStyle = "#455663";
+    context.strokeStyle = "#8ea1ac";
+    context.lineWidth = 1.2 * Math.max(0.5, scale);
+    context.fill();
+    context.stroke();
+    context.strokeStyle = "#f1c84b";
+    context.lineWidth = 1.6 * Math.max(0.5, scale);
+    context.beginPath();
+    context.moveTo(-51 * scale, top + 0.8 * scale);
+    context.lineTo(-9 * scale, top + 0.8 * scale);
+    context.moveTo(-51 * scale, bottom - 0.8 * scale);
+    context.lineTo(-9 * scale, bottom - 0.8 * scale);
+    context.stroke();
+    // Buffer stops at the end of both tracks.
+    context.strokeStyle = "#e0655a";
+    context.lineWidth = 2.6 * Math.max(0.5, scale);
+    context.lineCap = "butt";
+    for (const y of [0, second]) {
+      context.beginPath();
+      context.moveTo(2 * scale, y - 5 * scale);
+      context.lineTo(2 * scale, y + 5 * scale);
+      context.stroke();
+    }
+    if (scale >= 0.6) {
+      context.fillStyle = routeColor;
+      context.font = "800 7px ui-monospace, SFMono-Regular, monospace";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText("P1", -30 * scale, 11);
+      context.fillText("P2", -30 * scale, second - 11);
+    }
+  });
+}
+
+/** Screen-space length of a drawn tram body. */
+const tramBodyPixels = (compact: boolean) => (compact ? 30 : 46);
+
+/** Platform each tram stood at, remembered until it has left the terminal area. */
+const izmirTerminalBerths = new Map<string, 1 | 2>();
+
+/**
+ * Where to draw a tram at an İzmir terminus. The trams have a cab at each
+ * end: they arrive, stand with the front at the buffer stop, and leave
+ * driving from the other cab back along the same track, changing track on
+ * the scissors crossover; a tram for the second platform (P2) changes track
+ * before the stop. The model runs the reversal as a short loop onto the other
+ * platform track, so near the terminus the drawn position is put on the
+ * platform track the tram really uses.
+ *
+ * Every drawn position is a function of one distance behind the stop that
+ * only grows on departure and only shrinks on arrival, so a tram never moves
+ * backwards on screen. Positions that are blended always lie level with each
+ * other, so the blend only moves the tram sideways, and every sideways move is
+ * spread over a crossover long enough to keep the turn gentle.
+ * Returns null outside the terminal area.
+ */
+function izmirTerminalPose(
+  tram: SimulationSnapshot["trams"][number],
+  terminal: IzmirTerminal,
+  bodyPixels: number,
+  zoom: number,
+): { point: Point; angle: number } | null {
+  const offset = izmirRouteOffset(terminal, tram);
+  if (offset === null) return null;
+  const layout = izmirTerminalLayout(terminal, zoom, bodyPixels);
+  const { backMeters } = layout;
+  const departing = offset > 0;
+  const distance = departing ? smoothPositive(offset - terminal.loopOffset, 5) : -offset;
+  const extent = Math.max(
+    layout.secondCrossover[1],
+    layout.departureCrossover[1],
+    3 * backMeters,
+  );
+  if (distance > extent) {
+    izmirTerminalBerths.delete(tram.id);
+    return null;
+  }
+  // The engine releases the platform once the tram is clear of the stop,
+  // which can be before it reaches the crossover: keep drawing it on the
+  // platform it stood at until it has left the terminal area.
+  if (tram.terminalBerth) izmirTerminalBerths.set(tram.id, tram.terminalBerth);
+  const berth = tram.terminalBerth || izmirTerminalBerths.get(tram.id) || 0;
+  if (departing && berth === 0) return null;
+  const left = { x: Math.sin(terminal.angle), y: -Math.cos(terminal.angle) };
+  const secondWorld = layout.secondMeters / terminal.metersPerUnit;
+  const [secondFrom, secondTo] = layout.secondCrossover;
+  const onSecond = (point: Point, share: number): Point => ({
+    x: point.x + left.x * secondWorld * share,
+    y: point.y + left.y * secondWorld * share,
+  });
+  const pose = (behind: number): Point => {
+    // Centre of the drawn body: the shift fades out over three body shifts,
+    // so the drawn tram never goes back while the model goes forward.
+    const centre = behind + backMeters * (1 - smoothStep(0, 3 * backMeters, behind));
+    const arrivalTrack = izmirRoutePoint(terminal, -centre);
+    if (!departing) {
+      return berth === 2
+        ? onSecond(arrivalTrack, 1 - smoothStep(secondFrom, secondTo, centre))
+        : arrivalTrack;
+    }
+    // Leaving: back along the platform track, then across to the departure
+    // track at the same distance behind the stop.
+    const departureTrack = izmirRoutePoint(terminal, terminal.loopOffset + centre);
+    const [from, to] = berth === 2 ? layout.secondCrossover : layout.departureCrossover;
+    const start = berth === 2 ? onSecond(arrivalTrack, 1) : arrivalTrack;
+    const w = smoothStep(from, to, centre);
+    return {
+      x: start.x + (departureTrack.x - start.x) * w,
+      y: start.y + (departureTrack.y - start.y) * w,
+    };
+  };
+  const point = pose(distance);
+  const step = 0.5;
+  const nearer = pose(Math.max(0, distance - step));
+  const farther = pose(distance + step);
+  const [from, to] = departing ? [nearer, farther] : [farther, nearer];
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  const angle = length > 1e-9 ? Math.atan2(to.y - from.y, to.x - from.x) : terminal.angle;
+  return { point, angle };
 }
 
 function drawSignal(
@@ -1067,17 +1423,17 @@ function drawTram(
   metersPerReferenceUnit: number,
   compact: boolean,
   zoom: number,
+  terminals: IzmirTerminal[] = [],
 ) {
-  const length = compact ? 30 : 46;
+  const length = tramBodyPixels(compact);
   const width = compact ? 14 : 20;
-  const berthOffsetWorld = tram.terminalBerth === 2 ? -16 / Math.max(zoom, 0.1) : 0;
-  const berthNormal = tram.angle - Math.PI / 2;
-  const displayPosition = berthOffsetWorld
-    ? {
-        x: tram.position.x + Math.cos(berthNormal) * berthOffsetWorld,
-        y: tram.position.y + Math.sin(berthNormal) * berthOffsetWorld,
-      }
-    : tram.position;
+  let terminalPose: { point: Point; angle: number } | null = null;
+  for (const terminal of terminals) {
+    terminalPose = izmirTerminalPose(tram, terminal, length, zoom);
+    if (terminalPose) break;
+  }
+  const angle = terminalPose?.angle ?? tram.angle;
+  const displayPosition = terminalPose?.point ?? tram.position;
   if (selected) {
     const range = sensorRangeMeters / metersPerReferenceUnit;
     const bodyHalfWorld = length / (2 * zoom);
@@ -1090,18 +1446,18 @@ function drawTram(
     context.setLineDash([4 / zoom, 5 / zoom]);
     context.beginPath();
     context.moveTo(
-      displayPosition.x + Math.cos(tram.angle) * bodyHalfWorld,
-      displayPosition.y + Math.sin(tram.angle) * bodyHalfWorld,
+      displayPosition.x + Math.cos(angle) * bodyHalfWorld,
+      displayPosition.y + Math.sin(angle) * bodyHalfWorld,
     );
     context.lineTo(
-      displayPosition.x + Math.cos(tram.angle) * (bodyHalfWorld + range),
-      displayPosition.y + Math.sin(tram.angle) * (bodyHalfWorld + range),
+      displayPosition.x + Math.cos(angle) * (bodyHalfWorld + range),
+      displayPosition.y + Math.sin(angle) * (bodyHalfWorld + range),
     );
     context.stroke();
     context.restore();
   }
   withScreenSpace(context, displayPosition, zoom, () => {
-    context.rotate(tram.angle);
+    context.rotate(angle);
     context.shadowColor = tram.color;
     context.shadowBlur = selected ? 16 : 7;
     roundedRect(context, -length / 2, -width / 2, length, width, 7);
@@ -1208,18 +1564,18 @@ function drawDepots(
   zoom: number,
 ) {
   for (const depot of depots) {
-    for (const portal of depot.portals) {
-      tracePoints(context, portal.trackPoints);
+    for (const track of [...(depot.yardTracks ?? []), ...depot.portals.map((portal) => portal.trackPoints)]) {
+      tracePoints(context, track);
       context.strokeStyle = "rgba(6, 14, 20, 0.96)";
       context.lineWidth = 9 / zoom;
       context.lineCap = "round";
       context.lineJoin = "round";
       context.stroke();
-      tracePoints(context, portal.trackPoints);
+      tracePoints(context, track);
       context.strokeStyle = "#637887";
       context.lineWidth = 5 / zoom;
       context.stroke();
-      tracePoints(context, portal.trackPoints);
+      tracePoints(context, track);
       context.strokeStyle = "#14232d";
       context.lineWidth = 2.4 / zoom;
       context.stroke();
@@ -1541,6 +1897,7 @@ function drawScene(
   state.obstacles.forEach((obstacle) =>
     drawObstacle(context, state.scenario, obstacle, zoom),
   );
+  const terminals = izmirTerminals(state.scenario);
   state.trams.forEach((tram) =>
     drawTram(
       context,
@@ -1550,6 +1907,7 @@ function drawScene(
       state.metersPerReferenceUnit,
       Boolean(state.scenario.mapContext),
       zoom,
+      terminals,
     ),
   );
   if (zoom <= 1.05 && !state.scenario.mapContext) drawLegend(context);
