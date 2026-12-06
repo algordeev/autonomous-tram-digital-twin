@@ -6597,7 +6597,7 @@
     "lengthMeters": 32.2,
     "passengerCapacity": 285,
     "emptyMassKg": 42500,
-    "auxiliaryPowerW": 29300,
+    "auxiliaryPowerW": 30700,
     "maxTractionPowerW": 480000,
     "scaleForcesToFullLoadMass": true,
     "sources": {
