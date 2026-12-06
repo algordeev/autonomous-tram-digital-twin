@@ -19,8 +19,12 @@ fitted by scripts/izmir_fit_geometry.py. Only the drawn polylines change:
 3. Telemetry checkpoints on a street their direction does not use are
    removed (they only log a pass), and the Alsancak waypoints get their own
    node names, so the two directions share no node where they are apart.
-4. Substation markers placed at segment ends follow the redrawn segments, and
-   each depot connector runs straight from its portal to the depot.
+4. Substation markers placed at segment ends follow the redrawn segments.
+   The Halkapınar depot is drawn as in OSM: its stabling tracks lie beside
+   the terminus, reached past the platform ends over the yard loop. Each
+   depot lead (drawing and depot animation only; where trams enter and leave
+   service does not change) runs from its portal along the drawn track to
+   the platform end, then over the yard loop to the depot marker.
 5. The three signalised crossings move to their real intersections: the stop
    line 10 m before the first OSM centreline of the crossing road, the
    clearance point 10 m after the last (an assumption; OSM has no stop lines).
@@ -50,6 +54,18 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "src/config/networks/izmir-konak.json"
 OSM = ROOT / "data/izmir/osm-2026-12-06/t2-tracks-overpass.json"
 ROADS = ROOT / "data/izmir/osm-2026-12-06/t2-crossing-roads-overpass.json"
+YARD = ROOT / "data/izmir/osm-2026-12-06/halkapinar-yard-overpass.json"
+# Halkapınar yard loop: from the end of the arrival platform track around to
+# the stabling tracks (OSM way 725156137, then the start of way 542983101).
+YARD_LOOP = [(725156137, None), (542983101, 2)]
+# Depot leads as runs along drawn segments (segment, from, to fraction); "tip"
+# is the Halkapınar platform end (the terminal reader's displayAt).
+DEPOT_LEADS = {
+    "D-HALKAPINAR-IN": [("IZK-I18", "portal", "tip")],
+    "D-HALKAPINAR-OUT": [("IZK-O01", "portal", 0.0), ("IZK-I18", 1.0, "tip")],
+}
+TERMINAL_READER = "IZK-RI18"
+DEPOT_MARKER_ABOVE_YARD = 7.0  # canvas units north of the northernmost stabling track
 OUTBOUND, INBOUND = 12342706, 12342705  # T2 relations, -> Fahrettin Altay / -> Halkapinar
 
 # Canvas projection already used by the config (fitted to its stop points).
@@ -418,6 +434,45 @@ def point_on(segment: dict, fraction: float) -> tuple[float, float]:
     return points[-1]
 
 
+def run_along(segment: dict, start: float, end: float) -> list[tuple[float, float]]:
+    """Drawn points of `segment` from fraction `start` to `end` (either direction)."""
+    points = [(p["x"], p["y"]) for p in segment["points"]]
+    lengths = [math.dist(a, b) for a, b in zip(points, points[1:])]
+    total = sum(lengths)
+    cumulative = [0.0]
+    for length in lengths:
+        cumulative.append(cumulative[-1] + length)
+    low, high = sorted((start, end))
+    inner = [p for p, c in zip(points, cumulative) if low * total < c < high * total]
+    run = [point_on(segment, low)] + inner + [point_on(segment, high)]
+    return run if start <= end else run[::-1]
+
+
+def update_depot(network: dict) -> None:
+    yard = {e["id"]: e for e in json.loads(YARD.read_text(encoding="utf-8"))["elements"] if e["type"] == "way"}
+    to_canvas = lambda node: (AX * node["lon"] + BX, AY * node["lat"] + BY)
+    loop: list[tuple[float, float]] = []
+    for way_id, count in YARD_LOOP:
+        loop += [to_canvas(node) for node in yard[way_id]["geometry"][:count]]
+    stabling = [[to_canvas(node) for node in way["geometry"]] for way in yard.values()
+                if way["tags"].get("railway") == "tram" and way["tags"].get("service") == "yard"]
+    segments = {s["id"]: s for s in network["segments"]}
+    tip = next(r for r in network["readers"] if r["id"] == TERMINAL_READER)["displayAt"]
+    rounded = lambda points: [{"x": round(x, 4), "y": round(y, 4)} for x, y in points]
+    depot = network["depots"][0]
+    marker = (loop[-1][0], min(y for track in stabling for _, y in track) - DEPOT_MARKER_ABOVE_YARD)
+    depot["point"] = {"x": round(marker[0], 4), "y": round(marker[1], 4)}
+    depot["yardTracks"] = [rounded(track) for track in stabling]
+    for portal in depot["portals"]:
+        path: list[tuple[float, float]] = []
+        for segment_id, start, end in DEPOT_LEADS[portal["id"]]:
+            fraction = lambda value: portal["portalAt"] if value == "portal" else tip if value == "tip" else value
+            path += run_along(segments[segment_id], fraction(start), fraction(end))
+        path += loop + [marker]
+        deduplicated = [p for i, p in enumerate(path) if i == 0 or math.dist(p, path[i - 1]) > 1e-6]
+        portal["trackPoints"] = rounded(deduplicated)
+
+
 def update_markers(network: dict) -> None:
     segments = {s["id"]: s for s in network["segments"]}
     for substation in network["tractionPowerSystem"]["substations"]:
@@ -425,11 +480,7 @@ def update_markers(network: dict) -> None:
             segment_id, end = SUBSTATION_ENDS[substation["id"]]
             point = segments[segment_id]["points"][-1 if end else 0]
             substation["point"] = {"x": point["x"], "y": point["y"]}
-    for depot in network.get("depots", []):
-        for portal in depot.get("portals", []):
-            # Straight connector from the portal on the redrawn track to the depot.
-            x, y = point_on(segments[portal["portalSegmentId"]], portal["portalAt"])
-            portal["trackPoints"] = [{"x": round(x, 4), "y": round(y, 4)}, portal["trackPoints"][-1]]
+    update_depot(network)
     context = network["mapContext"]
     context["subtitle"] = "Halkapınar ↔ Fahrettin Altay · OpenStreetMap track geometry, official stop distances"
     context["sourceLabel"] = ("İzmir BB açık veri portalı (stop positions and distances) · "

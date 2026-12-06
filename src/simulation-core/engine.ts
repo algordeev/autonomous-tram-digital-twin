@@ -267,6 +267,8 @@ export interface DepotDefinition {
   note: string;
   point: Point;
   portals: DepotPortalDefinition[];
+  /** Stabling tracks drawn on the map (display only). */
+  yardTracks?: Point[][];
   /**
    * "depot" (default) is a full storage/maintenance yard — effectively
    * unlimited capacity, used for normal end-of-service storage. "turnback"

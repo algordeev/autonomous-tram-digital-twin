@@ -120,7 +120,9 @@ OSM route relation without changing any physical length or position: within
 each stretch up to a platform, physical metres map linearly to drawn metres,
 so every platform is drawn within 1 m of its OSM stop (`--check`). The drawn
 track is resampled every 20 m. Telemetry checkpoints on a street their
-direction does not use are removed.
+direction does not use are removed. The Halkapınar depot is drawn as in OSM
+(display only): stabling tracks beside the terminus, reached past the platform
+ends over the yard loop; where trams enter and leave service is unchanged.
 
 **Curves.** The engine takes curve speed limits from the drawn track (comfort
 lateral acceleration 0.65 m/s²). With the real alignment trams slow for the
