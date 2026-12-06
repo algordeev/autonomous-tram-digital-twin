@@ -123,6 +123,11 @@ track is resampled every 20 m. Telemetry checkpoints on a street their
 direction does not use are removed. The Halkapınar depot is drawn as in OSM
 (display only): stabling tracks beside the terminus, reached past the platform
 ends over the yard loop; where trams enter and leave service is unchanged.
+At each terminus the script also records where the four scissors switches
+are, measured back from the stop along the track (`crossoverMeters`), and
+the map uses them to draw the double-ended trams leaving from the other cab
+and changing track there. The engine still runs the reversal as a short loop
+along the other platform track, so its distances are unchanged.
 
 **Curves.** The engine takes curve speed limits from the drawn track (comfort
 lateral acceleration 0.65 m/s²). With the real alignment trams slow for the

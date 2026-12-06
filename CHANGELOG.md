@@ -39,6 +39,12 @@ Keep a Changelog; release labels use semantic version numbers.
   standing at a terminus is drawn along its platform track. The Halkapınar
   depot is drawn from OSM, with its leads leaving past the platform ends.
   New map-focus views for the termini and the split-track sections.
+- İzmir termini (display only): the double-ended trams no longer turn round
+  at the buffer stop. A tram leaves from its other cab back along its
+  platform track and changes track on the scissors crossover, at the OSM
+  switch positions (39–71 m before the Halkapınar stop, 128–159 m before
+  Fahrettin Altay); a tram for P2 crosses before the stop. The engine's
+  reversal loop, and so the physics, is unchanged.
 - İzmir signalised crossings moved to their OSM intersections (they were up to
   560 m away); the inbound Üçkuyular signal is removed, because that track
   crosses no signalised road there.

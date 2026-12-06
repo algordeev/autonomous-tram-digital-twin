@@ -890,16 +890,117 @@ function drawIzmirTerminal(
   });
 }
 
-/** Platform end and approach heading of each İzmir terminus, for drawing berthed trams. */
-function izmirTerminals(scenario: ScenarioDefinition) {
+interface IzmirTerminal {
+  point: Point;
+  angle: number;
+  segment: ScenarioDefinition["segments"][number];
+  next: ScenarioDefinition["segments"][number] | null;
+  at: number;
+  crossover: [number, number];
+}
+
+/** Each İzmir terminus: platform end, approach heading, and the segments a tram leaves on. */
+function izmirTerminals(scenario: ScenarioDefinition): IzmirTerminal[] {
   if (scenario.id !== "izmir-konak") return [];
   return scenario.readers.flatMap((reader) => {
-    if (reader.kind !== "station" || !reader.terminal) return [];
+    if (reader.kind !== "station" || !reader.terminal || !reader.crossoverMeters) return [];
     const segment = scenario.segments.find((item) => item.id === reader.segmentId);
-    if (!segment) return [];
+    if (!segment?.lengthMeters) return [];
+    const route = scenario.routes.find((item) => item.segmentIds.includes(segment.id));
+    const index = route ? route.segmentIds.indexOf(segment.id) : -1;
+    const nextId = route && index >= 0 ? route.segmentIds[(index + 1) % route.segmentIds.length] : null;
     const at = reader.displayAt ?? reader.at;
-    return [{ point: sampleTrackSegment(segment, at).point, angle: approachAngle(segment, at) }];
+    return [{
+      point: sampleTrackSegment(segment, at).point,
+      angle: approachAngle(segment, at),
+      segment,
+      next: scenario.segments.find((item) => item.id === nextId) ?? null,
+      at,
+      crossover: reader.crossoverMeters,
+    }];
   });
+}
+
+/** Platform each tram stood at, remembered until it has left the terminal area. */
+const izmirTerminalBerths = new Map<string, 1 | 2>();
+
+const smoothStep = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Where to draw a tram at an İzmir terminus. The trams have a cab at each
+ * end: they arrive, stand with the front at the buffer stop, and leave
+ * driving from the other cab back along the same track, changing track on
+ * the scissors crossover; a tram for the second platform (P2) changes track
+ * on that crossover before the stop. The model runs the reversal as a loop
+ * along the other track, so within the crossover range the drawn position is
+ * moved onto the platform track it really uses, and the body never turns.
+ * Returns null outside the terminal area.
+ */
+function izmirTerminalPose(
+  tram: SimulationSnapshot["trams"][number],
+  terminal: IzmirTerminal,
+  bodyPixels: number,
+  zoom: number,
+): { point: Point; angle: number } | null {
+  const { segment, next, at, crossover } = terminal;
+  const length = segment.lengthMeters ?? 0;
+  const reversal = (1 - at) * length;
+  let s: number;
+  if (tram.segmentId === segment.id) s = (tram.progress - at) * length;
+  else if (next && tram.segmentId === next.id) s = reversal + tram.progress * (next.lengthMeters ?? 0);
+  else return null;
+  const [near, far] = crossover;
+  if (s < -far - 20 || s > far) {
+    izmirTerminalBerths.delete(tram.id);
+    return null;
+  }
+  // The engine releases the platform once the tram is clear of the stop,
+  // which can be before it reaches the crossover: keep drawing it on the
+  // platform it stood at until it is over the crossover.
+  if (tram.terminalBerth) izmirTerminalBerths.set(tram.id, tram.terminalBerth);
+  const berth = tram.terminalBerth || izmirTerminalBerths.get(tram.id) || 0;
+  if (s > 0 && berth === 0) return null;
+  const pixel = screenSpaceScale(zoom);
+  const along = { x: Math.cos(terminal.angle), y: Math.sin(terminal.angle) };
+  const left = { x: Math.sin(terminal.angle), y: -Math.cos(terminal.angle) };
+  const track = (distance: number): Point => {
+    if (distance <= reversal) return sampleTrackSegment(segment, at + distance / length).point;
+    return next ? sampleTrackSegment(next, (distance - reversal) / (next.lengthMeters ?? 1)).point : terminal.point;
+  };
+  const back = (bodyPixels / 2 + IZMIR_TERMINAL_BUFFER_GAP) * pixel;
+  const second = -IZMIR_TERMINAL_SECOND_TRACK_Y * pixel;
+  const pose = (distance: number): Point => {
+    if (distance <= 0) {
+      // Arriving: the body slides back to the buffer stop over the last 20 m,
+      // and a P2 tram moves across on the crossover.
+      const p = track(distance);
+      const shift = back * smoothStep(-20, 0, distance);
+      const across = berth === 2 ? second * smoothStep(-far, -near, distance) : 0;
+      return { x: p.x - along.x * shift + left.x * across, y: p.y - along.y * shift + left.y * across };
+    }
+    // Leaving from the other cab: back out along the platform track, then
+    // over the crossover onto the track the model runs on.
+    const platform = track(-distance);
+    const across = berth === 2 ? second : 0;
+    const backing = {
+      x: platform.x - along.x * back + left.x * across,
+      y: platform.y - along.y * back + left.y * across,
+    };
+    const w = smoothStep(near, far, distance);
+    const model = track(distance);
+    return { x: backing.x + (model.x - backing.x) * w, y: backing.y + (model.y - backing.y) * w };
+  };
+  const point = pose(s);
+  const ahead = pose(s + 1);
+  const behind = pose(s - 1);
+  const [from, to] = s > 0 ? [point, ahead] : [behind, point];
+  const angle = Math.hypot(to.x - from.x, to.y - from.y) > 1e-9
+    ? Math.atan2(to.y - from.y, to.x - from.x)
+    : terminal.angle;
+  return { point, angle };
 }
 
 function drawSignal(
@@ -1152,31 +1253,13 @@ function drawTram(
   metersPerReferenceUnit: number,
   compact: boolean,
   zoom: number,
-  terminal?: { point: Point; angle: number },
+  terminal?: IzmirTerminal,
 ) {
   const length = compact ? 30 : 46;
   const width = compact ? 14 : 20;
-  // At an İzmir terminus the second platform track is drawn beside the first
-  // (see drawIzmirTerminal); a P2 tram is drawn on it, offset in the
-  // terminal's own frame so it keeps its side while it reverses out. A tram
-  // standing at the platform end is drawn along the platform track with its
-  // front at the buffer stop: the drawn track turns back at that point.
-  const berth = terminal ? tram.terminalBerth ?? 0 : 0;
-  const pixel = screenSpaceScale(zoom);
-  const standing = Boolean(
-    terminal && berth > 0 &&
-    Math.hypot(tram.position.x - terminal.point.x, tram.position.y - terminal.point.y) < 0.5,
-  );
-  const angle = standing && terminal ? terminal.angle : tram.angle;
-  const along = standing ? -(length / 2 + IZMIR_TERMINAL_BUFFER_GAP) * pixel : 0;
-  const across = berth === 2 ? IZMIR_TERMINAL_SECOND_TRACK_Y * pixel : 0;
-  const frame = terminal?.angle ?? angle;
-  const displayPosition = along || across
-    ? {
-        x: tram.position.x + Math.cos(angle) * along - Math.sin(frame) * across,
-        y: tram.position.y + Math.sin(angle) * along + Math.cos(frame) * across,
-      }
-    : tram.position;
+  const terminalPose = terminal ? izmirTerminalPose(tram, terminal, length, zoom) : null;
+  const angle = terminalPose?.angle ?? tram.angle;
+  const displayPosition = terminalPose?.point ?? tram.position;
   if (selected) {
     const range = sensorRangeMeters / metersPerReferenceUnit;
     const bodyHalfWorld = length / (2 * zoom);
