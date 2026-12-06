@@ -64,7 +64,32 @@ const MAP_FOCUS_PRESETS: Record<string, MapFocusPreset[]> = {
     { id: "sennaya", label: "Sennaya · junction", segmentId: "N2A06", at: 0.88, zoom: 6 },
     { id: "osharskaya", label: "Belinskogo × Osharskaya", segmentId: "N2A03", at: 0.32, zoom: 6 },
   ],
+  "izmir-konak": [
+    { id: "halkapinar", label: "Halkapınar · terminus and depot", segmentId: "IZK-I18", at: 0.85, zoom: 14 },
+    { id: "alsancak", label: "Halkapınar – Alsancak Gar · split directions", segmentId: "IZK-O02", at: 0.5, zoom: 4 },
+    { id: "goztepe", label: "Göztepe – Üçkuyular · separate tracks", segmentId: "IZK-O15", at: 0.5, zoom: 5 },
+    { id: "fahrettin-altay", label: "Fahrettin Altay · terminus", segmentId: "IZK-O18", at: 0.85, zoom: 14 },
+  ],
 };
+
+/**
+ * Heading of the track arriving at `at`, taken over the last 30 m before it.
+ * Both İzmir termini reverse on the spot: the drawn track turns back at the
+ * platform end, so the heading of the segment piece at that point is the
+ * reversal hook, not the platform track.
+ */
+function approachAngle(
+  segment: ScenarioDefinition["segments"][number],
+  at: number,
+) {
+  const end = sampleTrackSegment(segment, at);
+  const lengthMeters = segment.lengthMeters ?? 0;
+  if (!(lengthMeters > 0)) return end.angle;
+  const start = sampleTrackSegment(segment, Math.max(0, at - 30 / lengthMeters));
+  const dx = end.point.x - start.point.x;
+  const dy = end.point.y - start.point.y;
+  return Math.hypot(dx, dy) > 1e-6 ? Math.atan2(dy, dx) : end.angle;
+}
 
 function screenSpaceScale(zoom: number) {
   return 1 / Math.max(MIN_MAP_ZOOM, zoom);
@@ -752,41 +777,18 @@ function drawStationPlatforms(
     const location = sampleTrackSegment(segment, reader.displayAt ?? reader.at);
     const routeColor =
       scenario.routes.find((route) => route.id === reader.routeId)?.color ?? "#f4a62a";
+    if (scenario.id === "izmir-konak" && reader.terminal) {
+      drawIzmirTerminal(
+        context,
+        location.point,
+        approachAngle(segment, reader.displayAt ?? reader.at),
+        routeColor,
+        zoom,
+      );
+      continue;
+    }
     withScreenSpace(context, location.point, zoom, () => {
       context.rotate(location.angle);
-      if (scenario.id === "izmir-konak" && reader.terminal) {
-        // Both Konak Tram termini have two platform tracks. Keep this short
-        // parallel berth leg in screen space so it remains readable at every
-        // map zoom while the operational core treats it as an independent bay.
-        const secondTrackY = -16;
-        context.strokeStyle = "#586975";
-        context.lineWidth = 2.2;
-        context.beginPath();
-        context.moveTo(-36, secondTrackY - 2.5);
-        context.lineTo(36, secondTrackY - 2.5);
-        context.moveTo(-36, secondTrackY + 2.5);
-        context.lineTo(36, secondTrackY + 2.5);
-        context.stroke();
-        context.strokeStyle = "rgba(116, 137, 150, 0.75)";
-        context.lineWidth = 1;
-        for (let x = -32; x <= 32; x += 8) {
-          context.beginPath();
-          context.moveTo(x, secondTrackY - 5);
-          context.lineTo(x, secondTrackY + 5);
-          context.stroke();
-        }
-        roundedRect(context, -25, secondTrackY - 18.5, 50, 9, 3.5);
-        context.fillStyle = "#455663";
-        context.strokeStyle = "#8ea1ac";
-        context.lineWidth = 1.2;
-        context.fill();
-        context.stroke();
-        context.fillStyle = routeColor;
-        context.font = "800 7px ui-monospace, SFMono-Regular, monospace";
-        context.textAlign = "center";
-        context.textBaseline = "middle";
-        context.fillText("P2", 0, secondTrackY - 14);
-      }
       const platformY = 14;
       roundedRect(context, -25, platformY - 4.5, 50, 9, 3.5);
       context.fillStyle = "#455663";
@@ -806,15 +808,98 @@ function drawStationPlatforms(
       context.fill();
       context.fillStyle = "rgba(225, 237, 243, 0.82)";
       context.fillRect(-9, platformY - 1.2, 18, 2.4);
-      if (scenario.id === "izmir-konak" && reader.terminal) {
-        context.fillStyle = routeColor;
-        context.font = "800 7px ui-monospace, SFMono-Regular, monospace";
-        context.textAlign = "center";
-        context.textBaseline = "middle";
-        context.fillText("P1", 0, platformY);
-      }
     });
   }
+}
+
+/** Screen-space offset of the second platform track at an İzmir terminus (left of the approach). */
+const IZMIR_TERMINAL_SECOND_TRACK_Y = -20;
+/** Screen-space gap between a berthed tram's front and the buffer stop. */
+const IZMIR_TERMINAL_BUFFER_GAP = 3;
+
+/**
+ * İzmir terminus (Halkapınar, Fahrettin Altay): two stub platform tracks with
+ * an island platform between them, ending at buffer stops, as in
+ * OpenStreetMap. `point` is the platform end on the running track, `angle`
+ * the heading of the approach. Drawn in screen space so it stays readable at
+ * every zoom; the core treats the two tracks as independent berths.
+ */
+function drawIzmirTerminal(
+  context: CanvasRenderingContext2D,
+  point: Point,
+  angle: number,
+  routeColor: string,
+  zoom: number,
+) {
+  const second = IZMIR_TERMINAL_SECOND_TRACK_Y;
+  const tail = -72;
+  withScreenSpace(context, point, zoom, () => {
+    context.rotate(angle);
+    // Second platform track, joining the running track behind the platform.
+    context.strokeStyle = "#586975";
+    context.lineWidth = 2.2;
+    context.lineCap = "round";
+    for (const rail of [-2.5, 2.5]) {
+      context.beginPath();
+      context.moveTo(tail - 14, rail * 0.6);
+      context.quadraticCurveTo(tail + 4, second + rail, tail + 18, second + rail);
+      context.lineTo(0, second + rail);
+      context.stroke();
+    }
+    context.strokeStyle = "rgba(116, 137, 150, 0.75)";
+    context.lineWidth = 1;
+    for (let x = tail + 20; x <= -2; x += 8) {
+      context.beginPath();
+      context.moveTo(x, second - 5);
+      context.lineTo(x, second + 5);
+      context.stroke();
+    }
+    // Island platform between the two tracks.
+    const top = second + 6.5;
+    const bottom = -6.5;
+    roundedRect(context, -54, top, 48, bottom - top, 3);
+    context.fillStyle = "#455663";
+    context.strokeStyle = "#8ea1ac";
+    context.lineWidth = 1.2;
+    context.fill();
+    context.stroke();
+    context.strokeStyle = "#f1c84b";
+    context.lineWidth = 1.6;
+    context.beginPath();
+    context.moveTo(-51, top + 0.8);
+    context.lineTo(-9, top + 0.8);
+    context.moveTo(-51, bottom - 0.8);
+    context.lineTo(-9, bottom - 0.8);
+    context.stroke();
+    // Buffer stops at the end of both tracks.
+    context.strokeStyle = "#e0655a";
+    context.lineWidth = 2.6;
+    context.lineCap = "butt";
+    for (const y of [0, second]) {
+      context.beginPath();
+      context.moveTo(2, y - 5);
+      context.lineTo(2, y + 5);
+      context.stroke();
+    }
+    context.fillStyle = routeColor;
+    context.font = "800 7px ui-monospace, SFMono-Regular, monospace";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText("P1", -30, 11);
+    context.fillText("P2", -30, second - 11);
+  });
+}
+
+/** Platform end and approach heading of each İzmir terminus, for drawing berthed trams. */
+function izmirTerminals(scenario: ScenarioDefinition) {
+  if (scenario.id !== "izmir-konak") return [];
+  return scenario.readers.flatMap((reader) => {
+    if (reader.kind !== "station" || !reader.terminal) return [];
+    const segment = scenario.segments.find((item) => item.id === reader.segmentId);
+    if (!segment) return [];
+    const at = reader.displayAt ?? reader.at;
+    return [{ point: sampleTrackSegment(segment, at).point, angle: approachAngle(segment, at) }];
+  });
 }
 
 function drawSignal(
@@ -1067,15 +1152,29 @@ function drawTram(
   metersPerReferenceUnit: number,
   compact: boolean,
   zoom: number,
+  terminal?: { point: Point; angle: number },
 ) {
   const length = compact ? 30 : 46;
   const width = compact ? 14 : 20;
-  const berthOffsetWorld = tram.terminalBerth === 2 ? -16 / Math.max(zoom, 0.1) : 0;
-  const berthNormal = tram.angle - Math.PI / 2;
-  const displayPosition = berthOffsetWorld
+  // At an İzmir terminus the second platform track is drawn beside the first
+  // (see drawIzmirTerminal); a P2 tram is drawn on it, offset in the
+  // terminal's own frame so it keeps its side while it reverses out. A tram
+  // standing at the platform end is drawn along the platform track with its
+  // front at the buffer stop: the drawn track turns back at that point.
+  const berth = terminal ? tram.terminalBerth ?? 0 : 0;
+  const pixel = screenSpaceScale(zoom);
+  const standing = Boolean(
+    terminal && berth > 0 &&
+    Math.hypot(tram.position.x - terminal.point.x, tram.position.y - terminal.point.y) < 0.5,
+  );
+  const angle = standing && terminal ? terminal.angle : tram.angle;
+  const along = standing ? -(length / 2 + IZMIR_TERMINAL_BUFFER_GAP) * pixel : 0;
+  const across = berth === 2 ? IZMIR_TERMINAL_SECOND_TRACK_Y * pixel : 0;
+  const frame = terminal?.angle ?? angle;
+  const displayPosition = along || across
     ? {
-        x: tram.position.x + Math.cos(berthNormal) * berthOffsetWorld,
-        y: tram.position.y + Math.sin(berthNormal) * berthOffsetWorld,
+        x: tram.position.x + Math.cos(angle) * along - Math.sin(frame) * across,
+        y: tram.position.y + Math.sin(angle) * along + Math.cos(frame) * across,
       }
     : tram.position;
   if (selected) {
@@ -1090,18 +1189,18 @@ function drawTram(
     context.setLineDash([4 / zoom, 5 / zoom]);
     context.beginPath();
     context.moveTo(
-      displayPosition.x + Math.cos(tram.angle) * bodyHalfWorld,
-      displayPosition.y + Math.sin(tram.angle) * bodyHalfWorld,
+      displayPosition.x + Math.cos(angle) * bodyHalfWorld,
+      displayPosition.y + Math.sin(angle) * bodyHalfWorld,
     );
     context.lineTo(
-      displayPosition.x + Math.cos(tram.angle) * (bodyHalfWorld + range),
-      displayPosition.y + Math.sin(tram.angle) * (bodyHalfWorld + range),
+      displayPosition.x + Math.cos(angle) * (bodyHalfWorld + range),
+      displayPosition.y + Math.sin(angle) * (bodyHalfWorld + range),
     );
     context.stroke();
     context.restore();
   }
   withScreenSpace(context, displayPosition, zoom, () => {
-    context.rotate(tram.angle);
+    context.rotate(angle);
     context.shadowColor = tram.color;
     context.shadowBlur = selected ? 16 : 7;
     roundedRect(context, -length / 2, -width / 2, length, width, 7);
@@ -1208,18 +1307,18 @@ function drawDepots(
   zoom: number,
 ) {
   for (const depot of depots) {
-    for (const portal of depot.portals) {
-      tracePoints(context, portal.trackPoints);
+    for (const track of [...(depot.yardTracks ?? []), ...depot.portals.map((portal) => portal.trackPoints)]) {
+      tracePoints(context, track);
       context.strokeStyle = "rgba(6, 14, 20, 0.96)";
       context.lineWidth = 9 / zoom;
       context.lineCap = "round";
       context.lineJoin = "round";
       context.stroke();
-      tracePoints(context, portal.trackPoints);
+      tracePoints(context, track);
       context.strokeStyle = "#637887";
       context.lineWidth = 5 / zoom;
       context.stroke();
-      tracePoints(context, portal.trackPoints);
+      tracePoints(context, track);
       context.strokeStyle = "#14232d";
       context.lineWidth = 2.4 / zoom;
       context.stroke();
@@ -1541,6 +1640,7 @@ function drawScene(
   state.obstacles.forEach((obstacle) =>
     drawObstacle(context, state.scenario, obstacle, zoom),
   );
+  const terminals = izmirTerminals(state.scenario);
   state.trams.forEach((tram) =>
     drawTram(
       context,
@@ -1550,6 +1650,14 @@ function drawScene(
       state.metersPerReferenceUnit,
       Boolean(state.scenario.mapContext),
       zoom,
+      terminals.length > 0
+        ? terminals.reduce((nearest, item) =>
+            Math.hypot(item.point.x - tram.position.x, item.point.y - tram.position.y) <
+            Math.hypot(nearest.point.x - tram.position.x, nearest.point.y - tram.position.y)
+              ? item
+              : nearest,
+          )
+        : undefined,
     ),
   );
   if (zoom <= 1.05 && !state.scenario.mapContext) drawLegend(context);

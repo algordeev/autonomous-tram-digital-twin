@@ -34,6 +34,11 @@ Keep a Changelog; release labels use semantic version numbers.
   Alsancak Gar and the Göztepe–Üçkuyular tracks, which were drawn swapped.
   Curve speed limits now follow the real alignment. Telemetry readers on a
   street their direction does not use are removed.
+- İzmir map: both termini are drawn as two stub platform tracks with an
+  island platform and buffer stops, aligned with the track, and a tram
+  standing at a terminus is drawn along its platform track. The Halkapınar
+  depot is drawn from OSM, with its leads leaving past the platform ends.
+  New map-focus views for the termini and the split-track sections.
 - İzmir signalised crossings moved to their OSM intersections (they were up to
   560 m away); the inbound Üçkuyular signal is removed, because that track
   crosses no signalised road there.
