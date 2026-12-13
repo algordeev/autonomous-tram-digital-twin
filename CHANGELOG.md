@@ -19,6 +19,15 @@ Keep a Changelog; release labels use semantic version numbers.
   with the flywheel saving shaded inside the traction part
   (`scripts/plot_results.py`).
 
+### Changed
+
+- Dependencies updated: React and React DOM 19.3.0, Vite 8.3.1,
+  @vitejs/plugin-react 6.1.1, TypeScript 7.0.2, @types/react 19.3.3,
+  @types/react-dom 19.3.0, @types/node 22.20.8 (kept on the Node 22 major,
+  which the project supports). GitHub Actions: checkout v7, configure-pages
+  v6, upload-pages-artifact v5, deploy-pages v5. Simulation results are
+  unaffected: the physics runs in the C++/WebAssembly core.
+
 ## 0.2.0 - 2026-12-06
 
 ### Added
