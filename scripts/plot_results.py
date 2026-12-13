@@ -6,8 +6,10 @@ Requires pandas and matplotlib only:
     python3 scripts/plot_results.py
 
 Reads outputs/sweeps/results.csv and outputs/sweeps/izmir-baseline-grid-power.csv
-(written by `npm run benchmark:sweeps`) and writes PNG (300 dpi) and SVG files
-to docs/assets/results/. Figures carry no titles; captions live in the docs.
+(written by `npm run benchmark:sweeps`), plus the automation outputs for
+figures 5-7 and docs/assets/results/traction-share-saving.json for figure 8
+(written by `node scripts/traction-share-saving.mjs --full-day --json ...`),
+and writes PNG (300 dpi) and SVG files to docs/assets/results/. Figures carry no titles; captions live in the docs.
 Every series is told apart by colour and by a second cue (hatch, marker or
 line style), so the figures stay readable in greyscale.
 """
@@ -342,6 +344,55 @@ def fig7_stopping_distance(csv_path: Path, out_dir: Path) -> None:
     save(fig, out_dir, "fig7_stopping_distance")
 
 
+def fig8_energy_breakdown(json_path: Path, out_dir: Path) -> None:
+    """No-storage grid energy per vkm split into auxiliary and traction, with the
+    energy the reactive flywheels save drawn inside the traction part. Baseline
+    hour (08:10-09:10, 10 min warm-up) on every network. Kept apart from fig 1,
+    whose percentages use all grid energy as the denominator."""
+    data = json.loads(json_path.read_text())
+    rows = {}
+    for item in data["results"]:
+        if item["startMinute"] == BASELINE["start_minute"] and item["warmupMinutes"] == BASELINE["warmup_min"] \
+                and item["windowMinutes"] == BASELINE["window_min"]:
+            rows[item["scenario"]] = item
+    parts = [
+        {"label": "Auxiliary", "color": "#b9b8b1", "hatch": ""},
+        {"label": "Traction, still drawn with flywheels", "color": "#2a78d6", "hatch": ""},
+        {"label": "Traction, saved by reactive flywheels", "color": "#1baf7a", "hatch": "////"},
+    ]
+    fig, ax = plt.subplots(figsize=(6.4, 3.8))
+    width = 0.5
+    top = 0.0
+    tick_labels = []
+    for index, (scenario, name) in enumerate(NETWORKS):
+        row = rows[scenario]
+        auxiliary = row["auxiliaryWhPerVkm"]
+        saved = row["savedWhPerVkm"]
+        traction = row["gridWhPerVkmNone"] - auxiliary
+        values = [auxiliary, traction - saved, saved]
+        bottom = 0.0
+        for part, value, text_color in zip(parts, values, (INK, "white", INK)):
+            ax.bar(index, value, width, bottom=bottom, color=part["color"], hatch=part["hatch"],
+                   edgecolor="white", linewidth=0.6, label=part["label"] if index == 0 else None)
+            ax.annotate(f"{value:,.0f}", (index, bottom + value / 2), ha="center", va="center", fontsize=8,
+                        color=text_color, bbox={"boxstyle": "square,pad=0.15", "facecolor": part["color"],
+                                                "edgecolor": "none"} if part["hatch"] else None)
+            bottom += value
+        ax.annotate(f"{bottom:,.0f}", (index, bottom), xytext=(0, 2), textcoords="offset points",
+                    ha="center", va="bottom", fontsize=8, color=INK)
+        top = max(top, bottom)
+        tick_labels.append(f"{name}\ntraction {traction:,.0f}, saved {row['tractionShareSavingPct']:.1f}%")
+    ax.set_xticks(range(len(NETWORKS)))
+    ax.set_xticklabels(tick_labels, fontsize=8.5)
+    ax.set_ylim(0, top * 1.12)
+    ax.set_ylabel("Grid energy without storage (Wh/vkm)", fontsize=9, color=INK)
+    style_axes(ax)
+    handles, labels = ax.get_legend_handles_labels()
+    ax.legend(handles[::-1], labels[::-1], frameon=False, fontsize=8, loc="upper right")
+    fig.tight_layout()
+    save(fig, out_dir, "fig8_energy_breakdown")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--results", type=Path, default=DEFAULT_RESULTS)
@@ -371,6 +422,11 @@ def main() -> None:
         fig7_stopping_distance(braking, args.out)
     else:
         print(f"skipped figure 7: {braking} not found (npm run automation:braking)")
+    breakdown = args.out / "traction-share-saving.json"
+    if breakdown.exists():
+        fig8_energy_breakdown(breakdown, args.out)
+    else:
+        print(f"skipped figure 8: {breakdown} not found (node scripts/traction-share-saving.mjs --full-day --json ...)")
 
 
 if __name__ == "__main__":
