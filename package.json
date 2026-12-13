@@ -1,6 +1,6 @@
 {
   "name": "autonomous-tram-digital-twin",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "description": "Deterministic autonomous tram operations and traction-energy digital twin",
   "private": true,
   "license": "UNLICENSED",

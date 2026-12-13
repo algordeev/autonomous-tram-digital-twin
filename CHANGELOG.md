@@ -30,6 +30,11 @@ Keep a Changelog; release labels use semantic version numbers.
 - Dependabot groups its updates: React packages together, other minor and
   patch npm updates in one pull request, GitHub Actions in one pull request.
 
+### Fixed
+
+- `CITATION.cff` and `package.json` gave version 1.0.0; both now give the
+  released version, 0.2.0 (citation date 2026-12-06).
+
 ## 0.2.0 - 2026-12-06
 
 ### Added
