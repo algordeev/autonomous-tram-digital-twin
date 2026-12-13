@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: "Gordeev"
     given-names: "Aleksandr"
-version: 1.0.0
-date-released: 2026-09-25
+version: 0.2.0
+date-released: 2026-12-06
 abstract: >-
   A deterministic C++ and WebAssembly research prototype for multi-tram
   operations, passenger service, headway control, regenerative braking and
