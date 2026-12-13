@@ -9,8 +9,18 @@ updates:
       # Types follow the oldest supported Node major (engines: >=22.13, CI: 22).
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+    groups:
+      # react and react-dom must move together, or npm ci fails on the peer
+      # dependency (as in #7 and #27).
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      minor-and-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns: ["*"]
