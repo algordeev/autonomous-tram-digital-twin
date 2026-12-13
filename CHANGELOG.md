@@ -14,6 +14,10 @@ Keep a Changelog; release labels use semantic version numbers.
   energy and 21.7% of traction grid energy in the baseline hour
   (22.2 ± 0.4% over four phasings, 23.8% over the service day). The saved
   energy is unchanged.
+- Figure 8 in [docs/RESULTS.md](docs/RESULTS.md): grid energy per vehicle-km
+  without storage on each network, split into auxiliary and traction energy,
+  with the flywheel saving shaded inside the traction part
+  (`scripts/plot_results.py`).
 
 ## 0.2.0 - 2026-12-06
 

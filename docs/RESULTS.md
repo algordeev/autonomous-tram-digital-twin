@@ -23,7 +23,7 @@ npm run automation:braking        # braking.csv, seconds
 npm run benchmark:sweeps          # outputs/sweeps/results.csv, ~10 min, resumable
 npm run benchmark:sanity          # outputs/sweeps/sanity.json and sanity.md, ~4 min
 # İzmir calibration (target, geometry, mass × auxiliary grid, fit): see CALIBRATION.md
-# Figures 1–7
+# Figures 1–8 (figure 8 reads traction-share-saving.json)
 python3 -m pip install pandas matplotlib
 python3 scripts/plot_results.py   # docs/assets/results/fig*.png and .svg
 ```
@@ -36,7 +36,8 @@ so it uses seeds; the seeds (1–8 per network, 0 for the fault-free reference)
 are recorded in every row. The data behind this page is committed in
 [assets/results](assets/results/): `safety-stress.csv`,
 `safety-stress-ablation.csv`, `disturbance.csv`, `disturbance-series.json`,
-`braking.csv`, `results.csv` and `izmir-baseline-grid-power.csv`.
+`braking.csv`, `results.csv`, `izmir-baseline-grid-power.csv` and
+`traction-share-saving.json`.
 
 One energy case on its own:
 
@@ -567,6 +568,18 @@ configured size (11.3% and 11.7% at 1×, 11.5% and 11.8% at 1.5×). The
 instantaneous peak reduction scatters by several points between phasings and
 does not clearly grow beyond 1×: the fixed per-section discharge setpoint, not the
 stored energy, limits how far short demand spikes are shaved.²
+
+![Grid energy per vehicle-km split into auxiliary and traction, with the flywheel saving](assets/results/fig8_energy_breakdown.png)
+
+**Figure 8.** Grid energy per vehicle-km without storage, split into
+auxiliary and traction energy, baseline hour on each network (İzmir with the
+calibrated vehicle). The hatched part is the traction energy the reactive
+flywheels save; the label under each bar gives the traction energy and the
+saving as a share of it. The flywheels save about the same energy everywhere
+(298–349 Wh/vkm), but on İzmir the auxiliary load is about half of all grid
+energy, so the same saving is 11.0% of all grid energy and 21.7% of traction
+energy. Kept apart from figure 1, whose percentages are shares of all grid
+energy. Source: [traction-share-saving.json](assets/results/traction-share-saving.json).
 
 ² The rule-based predictive variant is within the phasing spread of reactive
 in these cases (see [Sensitivity](#sensitivity)), so it is not drawn.
