@@ -21,12 +21,14 @@ Keep a Changelog; release labels use semantic version numbers.
 
 ### Changed
 
-- Dependencies updated: React and React DOM 19.3.0, Vite 8.3.1,
-  @vitejs/plugin-react 6.1.1, TypeScript 7.0.2, @types/react 19.3.3,
+- Dependencies updated: React and React DOM 19.3.1, Vite 8.4.2,
+  @vitejs/plugin-react 6.3.1, d3-geo 3.1.2, TypeScript 7.0.2, @types/react 19.3.3,
   @types/react-dom 19.3.0, @types/node 22.20.8 (kept on the Node 22 major,
   which the project supports). GitHub Actions: checkout v7, configure-pages
   v6, upload-pages-artifact v5, deploy-pages v5. Simulation results are
   unaffected: the physics runs in the C++/WebAssembly core.
+- Dependabot groups its updates: React packages together, other minor and
+  patch npm updates in one pull request, GitHub Actions in one pull request.
 
 ## 0.2.0 - 2026-12-06
 
