@@ -362,6 +362,32 @@ over the same window).
 - Over the full service day the reactive flywheels save 11.0% (2,704.5
   Wh/vkm), with 26.9% instantaneous and 12.3% 15-min peak reduction.
 
+**Saving as a share of traction energy.** The energy saving above divides the
+grid energy the flywheels save by all grid energy, the auxiliary load
+included. Braking energy cannot offset the auxiliary load, so the table below
+also divides the same saving by the grid energy left once the auxiliary
+energy is taken out: (G<sub>none</sub> − G<sub>reactive</sub>) /
+(G<sub>none</sub> − A<sub>none</sub>), with G the state-of-charge-corrected
+grid energy and A the auxiliary energy, both per vehicle-km. The saved
+energy is the same in both columns; only the denominator differs.
+
+| Case (reactive flywheels) | Auxiliary share of grid energy | Saved, Wh/vkm | Share of all grid energy | Share of traction grid energy |
+| --- | ---: | ---: | ---: | ---: |
+| İzmir baseline hour | 49.3% | 298.2 | 11.0% | 21.7% |
+| İzmir baseline hour, four phasings | 48.1–49.3% | 298.2–317.0 | 11.3 ± 0.2% | 22.2 ± 0.4% |
+| İzmir full service day | 53.8% | 333.4 | 11.0% | 23.8% |
+| Nizhny Route 2 baseline hour | 13.2% | 323.3 | 23.9% | 27.5% |
+| Nizhny Routes 2 + 21 baseline hour | 12.8% | 348.5 | 23.1% | 26.5% |
+
+About half of İzmir's grid energy is auxiliary, against an eighth on the
+Nizhny networks with the reference vehicle. Measured against traction energy
+alone, the İzmir flywheels save 22–24%, closer to the Nizhny networks'
+26–28%. This is the same result as the 11.0% with a different denominator,
+not a larger saving, and it is not comparable with the 22.0% of v0.1.0,
+which was a share of all grid energy for a lighter vehicle. Source:
+`node scripts/traction-share-saving.mjs --full-day`
+([traction-share-saving.json](assets/results/traction-share-saving.json)).
+
 ### Baseline
 
 Each network's default fleet, service from 08:00, 10 min warm-up, 60 min

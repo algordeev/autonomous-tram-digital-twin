@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. The format is based on
 Keep a Changelog; release labels use semantic version numbers.
 
+## Unreleased
+
+### Added
+
+- Flywheel energy saving as a share of traction energy, the auxiliary load
+  excluded (`scripts/traction-share-saving.mjs`, table in
+  [docs/RESULTS.md](docs/RESULTS.md)). On İzmir the auxiliary load is about
+  half of all grid energy; the reactive flywheels save 11.0% of all grid
+  energy and 21.7% of traction grid energy in the baseline hour
+  (22.2 ± 0.4% over four phasings, 23.8% over the service day). The saved
+  energy is unchanged.
+
 ## 0.2.0 - 2026-12-06
 
 ### Added
